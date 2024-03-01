@@ -31,6 +31,7 @@ class NavigationRouter {
         case .preview(let results):
             PlaylistPreviewView(result: results)
                 .navigationTitle(results.title)
+                .tint(.appPrimary)
         }
     }
 }

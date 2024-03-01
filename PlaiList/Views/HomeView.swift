@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct HomeView: View {
-    @State var promptText: String = "90's road trip punk rock songs with modarate tempo"
+    @State var promptText: String = ""
     @State var results: GenerativePlaylistModel?
     @State var showList = false
     @Environment(\.router) var router
@@ -19,20 +19,36 @@ struct HomeView: View {
 
         ZStack {
             VStack {
-                Spacer()
-                Image(systemName: "music.note.list")
-                    .imageScale(.large)
-                    .foregroundStyle(.text)
-                Text("Hello, Welcome to Plailist!")
+                ZStack {
+                    Image("logo")
+                        .resizable()
+                        .frame(width: 220, height: 220)
+                        .clipShape(RoundedRectangle(cornerRadius: 20))
+                        .blur(radius: 8)
+                    Color.background
+                        .frame(width: 200, height: 200)
+                        .clipShape(RoundedRectangle(cornerRadius: 20))
+                        .opacity(0.6)
+                        .blur(radius: 8)
+                    Image("logo")
+                        .resizable()
+                        .frame(width: 160, height: 160)
+                        .clipShape(RoundedRectangle(cornerRadius: 20))
+                        .opacity(0.6)
+                }
+                .padding(.top, 64)
+                Text("Welcome to Plailist")
                     .font(.title)
                     .foregroundStyle(.text)
-                Text("Your ai playlist generator")
+                    .fontWeight(.bold)
+                    .padding(.top, 16)
+                Text("What do you want to listen?")
                     .font(.headline)
                     .foregroundStyle(.text)
                 HStack {
-                    TextField("What do you want to listen?", text: $promptText, axis: .vertical)
+                    TextField("Write something like \"Road trip rock songs\"", text: $promptText, axis: .vertical)
                         .font(.callout)
-                        .foregroundStyle(.text)
+                        .foregroundStyle(.appPrimary)
                         .multilineTextAlignment(.leading)
                         .lineLimit(6)
                         .disabled(loading)
@@ -56,23 +72,11 @@ struct HomeView: View {
                     .disabled(loading)
                     .background(Circle().fill(Color.appPrimary))
                 }
+                .padding()
                 Spacer()
                 }
             if loading {
-                VStack {
-                    ProgressView()
-                        .tint(.white)
-                        .padding(4)
-                    Text("Loading")
-                        .font(.callout)
-                        .fontWeight(.semibold)
-                        .tint(.white)
-                }
-                .frame(width: 120, height: 120)
-                .background {
-                    RoundedRectangle(cornerRadius: 20)
-                        .fill(Color.appSecondary)
-                }
+                LoadingView()
             }
         }
         .ignoresSafeArea()
@@ -102,3 +106,4 @@ struct HomeView: View {
 #Preview {
     HomeView()
 }
+

@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F0322BCA2B92162C0050A114 /* LoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0322BC92B92162C0050A114 /* LoadingView.swift */; };
+		F0322BCC2B92182D0050A114 /* AppImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0322BCB2B92182D0050A114 /* AppImageView.swift */; };
+		F0322BCE2B921A040050A114 /* Launch Screen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = F0322BCD2B921A040050A114 /* Launch Screen.storyboard */; };
 		F077F2BE2B7E53F1001099AC /* PlaiListApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F077F2BD2B7E53F1001099AC /* PlaiListApp.swift */; };
 		F077F2C02B7E53F1001099AC /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F077F2BF2B7E53F1001099AC /* HomeView.swift */; };
 		F077F2C22B7E53F2001099AC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F077F2C12B7E53F2001099AC /* Assets.xcassets */; };
@@ -40,6 +43,9 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		F0322BC92B92162C0050A114 /* LoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingView.swift; sourceTree = "<group>"; };
+		F0322BCB2B92182D0050A114 /* AppImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppImageView.swift; sourceTree = "<group>"; };
+		F0322BCD2B921A040050A114 /* Launch Screen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = "Launch Screen.storyboard"; sourceTree = "<group>"; };
 		F077F2BA2B7E53F1001099AC /* PlaiList.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PlaiList.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F077F2BD2B7E53F1001099AC /* PlaiListApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaiListApp.swift; sourceTree = "<group>"; };
 		F077F2BF2B7E53F1001099AC /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
@@ -118,6 +124,7 @@
 				F0829B0A2B87DBA9001956B2 /* NavigationRouter.swift */,
 				F0829B0C2B88A32F001956B2 /* DeviceMetrics.swift */,
 				F077F2BD2B7E53F1001099AC /* PlaiListApp.swift */,
+				F0322BCD2B921A040050A114 /* Launch Screen.storyboard */,
 			);
 			path = PlaiList;
 			sourceTree = "<group>";
@@ -146,6 +153,8 @@
 				F0829B122B88C39B001956B2 /* PlayerView.swift */,
 				F0829B142B88C538001956B2 /* PlaylistPreviewView.swift */,
 				F0FF67462B8CCECC00AE0E3C /* PlaylistView.swift */,
+				F0322BC92B92162C0050A114 /* LoadingView.swift */,
+				F0322BCB2B92182D0050A114 /* AppImageView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -240,6 +249,7 @@
 			files = (
 				F077F2C52B7E53F2001099AC /* Preview Assets.xcassets in Resources */,
 				F077F2C22B7E53F2001099AC /* Assets.xcassets in Resources */,
+				F0322BCE2B921A040050A114 /* Launch Screen.storyboard in Resources */,
 				F077F2CC2B7E8416001099AC /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -256,6 +266,8 @@
 				F0829B0B2B87DBA9001956B2 /* NavigationRouter.swift in Sources */,
 				F0829B132B88C39B001956B2 /* PlayerView.swift in Sources */,
 				F0829B0F2B88A4C0001956B2 /* Playlist.swift in Sources */,
+				F0322BCA2B92162C0050A114 /* LoadingView.swift in Sources */,
+				F0322BCC2B92182D0050A114 /* AppImageView.swift in Sources */,
 				F0829B152B88C538001956B2 /* PlaylistPreviewView.swift in Sources */,
 				F0FF67472B8CCECC00AE0E3C /* PlaylistView.swift in Sources */,
 				F0829B0D2B88A32F001956B2 /* DeviceMetrics.swift in Sources */,
@@ -396,7 +408,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = PlaiList/PlaiList.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_ASSET_PATHS = "\"PlaiList/Preview Content\"";
 				DEVELOPMENT_TEAM = V66D58V2S8;
 				ENABLE_PREVIEWS = YES;
@@ -406,6 +418,7 @@
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = "Launch Screen.storyboard";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
@@ -429,7 +442,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = PlaiList/PlaiList.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_ASSET_PATHS = "\"PlaiList/Preview Content\"";
 				DEVELOPMENT_TEAM = V66D58V2S8;
 				ENABLE_PREVIEWS = YES;
@@ -439,6 +452,7 @@
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = "Launch Screen.storyboard";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;

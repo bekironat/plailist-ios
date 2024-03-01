@@ -14,17 +14,25 @@ struct PlaylistView: View {
     @Environment(\.router) var router
     @State var listenItem: PlaylistSong?
 
+    var foundSongs: [PlaylistSong] {
+        list.songs.filter { $0.song != nil }
+    }
+
     var body: some View {
         List {
-            ForEach(list.songs, id: \.item) { song in
-                ZStack {
-                    Button {
-                        listenItem = song
-                    } label: {
-                        SongView(listing: song)
-                    }
+            Text("Songs in Apple Music")
+                .font(.title3)
+                .foregroundStyle(.text)
+                .listRowBackground(Color.rowBackground)
+                ForEach(foundSongs, id: \.item) { song in
+                        Button {
+                            listenItem = song
+                        } label: {
+                            SongView(listing: song)
+                        }
                 }
-            }
+                .listRowBackground(Color.rowBackground)
+                .listRowSeparatorTint(.listItem)
             HStack {
                 Spacer()
                 Button {
@@ -40,20 +48,20 @@ struct PlaylistView: View {
                 }
                 Spacer()
             }
+            .listRowBackground(Color.rowBackground)
         }
-        .background(Color.background)
         .scrollContentBackground(.hidden)
         .scrollIndicators(.hidden)
         .ignoresSafeArea()
         .padding()
-
+        .background(Color.background)
         .sheet(item: $listenItem, content: { firstSong in
-            router.route(to: .player(list: list, playing: firstSong))
+            router.route(to: .player(list: Playlist(title: list.title, songs: foundSongs), playing: firstSong))
         })
     }
 
     private func startPlaying() {
-        listenItem = list.songs.first
+        listenItem = foundSongs.first
     }
 
 }
@@ -67,17 +75,19 @@ struct SongView: View {
     var body: some View {
         HStack {
             LazyImage(url: listing.song?.artwork?.url(width: 64, height: 64))
-                .background(Color.gray)
+                .background(Color.imagePlaceholder)
                 .scaledToFit()
                 .clipped()
                 .frame(width: 64, height: 64)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(listing.item.song)
+                Text(listing.song?.title ?? "")
                     .font(.callout)
                     .fontWeight(.medium)
-                Text(listing.item.artist)
+                    .foregroundStyle(.listItem)
+                Text(listing.song?.artistName ?? "")
                     .font(.caption)
+                    .foregroundStyle(.listItem)
             }
             Spacer()
             Image(systemName: listing.song == nil ? "xmark" : "play.circle")

@@ -23,6 +23,9 @@ struct PlaylistPreviewView: View {
             List {
                 ForEach(result.playlist, id: \.song) {
                     Label(previewTitle(item: $0), systemImage: "headphones")
+                        .foregroundStyle(.listItem)
+                        .listRowBackground(Color.rowBackground)
+                        .listRowSeparatorTint(.listItem)
                 }
                 HStack {
                     Spacer()
@@ -39,24 +42,14 @@ struct PlaylistPreviewView: View {
                     }
                     Spacer()
                 }
+                .listRowBackground(Color.rowBackground)
+                .listRowSeparatorTint(.listItem)
             }
             .scrollContentBackground(.hidden)
 
+
             if loading {
-                VStack {
-                    ProgressView()
-                        .tint(.white)
-                        .padding(4)
-                    Text("Loading")
-                        .font(.callout)
-                        .fontWeight(.semibold)
-                        .tint(.white)
-                }
-                .frame(width: 120, height: 120)
-                .background {
-                    RoundedRectangle(cornerRadius: 20)
-                        .fill(Color.appSecondary)
-                }
+                LoadingView()
             }
         }
         .ignoresSafeArea()

@@ -31,8 +31,9 @@ class GeminiService: GenerativeAIService {
             maxOutputTokens: 2048
         )
         // Don't check your API key into source control!
-        guard let apiKey = ProcessInfo.processInfo.environment["GEMINI_API_KEY"] else {
-            fatalError("Add `API_KEY` as an Environment Variable in your app's scheme.")
+
+        guard let apiKey = Bundle.main.infoDictionary?["GEMINI_API_KEY"] as? String else {
+            fatalError("Add `GEMINI_API_KEY` as an Environment Variable in your app's scheme.")
         }
 
         model = GenerativeModel(

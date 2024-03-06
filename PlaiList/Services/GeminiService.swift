@@ -9,7 +9,7 @@ import GoogleGenerativeAI
 import FirebaseDatabase
 
 enum GenerativeAIServiceError : Error {
-    case notValidData(response: String, parseError: Error )
+    case notValidData(response: String)
     case responseEmpty
 }
 
@@ -54,24 +54,54 @@ class GeminiService: GenerativeAIService {
         let query = "Generate playlist in plain json output format which contains title for playlist and  playlist field with array of list items contains artist, song, genre, year, rhythm, vocals, list of topics, list of themes and list of symbols. Playlist will be about \(text)."
 
         let response = try await chat.sendMessage(query)
-        var responseText: String = response.text?.replacingOccurrences(of: "\\\"", with: "\"")
+        let responseText: String = response.text ?? ""
+        /*var responseText: String = response.text?.replacingOccurrences(of: "\\\"", with: "\"")
             .replacingOccurrences(of: "\n", with: "")
             .replacingOccurrences(of: "`", with: "") ?? ""
         if let range = responseText.range(of: "json") {
             responseText = String(responseText[range.upperBound..<responseText.endIndex])
+        }*/
+        var responseJson = ""
+        if let text = extractJSONString(from: responseText) {
+            responseJson = text.replacingOccurrences(of: "\\\"", with: "\"")
+                .replacingOccurrences(of: "\n", with: "")
+                .replacingOccurrences(of: "`", with: "")
         }
         print("Gemini response: \(responseText)")
 
-        guard let data = responseText.data(using: .utf8), !responseText.isEmpty else { throw GenerativeAIServiceError.responseEmpty }
+        guard let data = responseJson.data(using: .utf8), !responseJson.isEmpty else { throw GenerativeAIServiceError.responseEmpty }
         do {
             let model = try JSONDecoder().decode(GenerativePlaylistModel.self, from: data)
             chatHistory.append(ModelContent(role: "user", parts: text))
             chatHistory.append(ModelContent(role: "model", parts: responseText))
             return model
         } catch {
-            throw GenerativeAIServiceError.notValidData(response: responseText, parseError: error)
+            print("Error desc: \(error)")
+            throw GenerativeAIServiceError.notValidData(response: responseText)
         }
 
+    }
+
+   private func extractJSONString(from text: String) -> String? {
+       var jsonString: String?
+        // This pattern attempts to match simple JSON objects and arrays.
+        // Note: This is a very basic approach and might not work for all JSON structures, especially nested ones.
+        //let pattern = #"(\{[^{}]*\}|\[[^\[\]]*\])"#
+       let pattern = #"\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}"#
+
+
+        do {
+            let regex = try NSRegularExpression(pattern: pattern, options: [])
+            let nsRange = NSRange(text.startIndex..<text.endIndex, in: text)
+            let matches = regex.matches(in: text, options: [], range: nsRange)
+            if let match = matches.first, let range = Range(match.range, in: text) {
+                jsonString = String(text[range])
+            }
+        } catch {
+            print("Regex error: \(error)")
+        }
+
+        return jsonString
     }
 
 }

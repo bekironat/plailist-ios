@@ -23,7 +23,7 @@ struct PlaylistSong: Hashable, Identifiable {
     }
 
     var id: String {
-        item.artist+item.song
+        item.id.uuidString
     }
     let item: PlaylistItem
     let song: Song?

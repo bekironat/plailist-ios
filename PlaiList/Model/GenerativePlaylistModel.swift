@@ -19,9 +19,9 @@ struct GenerativePlaylistModel: Codable, Hashable {
 struct PlaylistItem: Codable, Hashable {
 
     static func == (lhs: PlaylistItem, rhs: PlaylistItem) -> Bool {
-        lhs.artist == lhs.artist && lhs.song == rhs.song
+        lhs.id == lhs.id
     }
-
+    let id: UUID = UUID()
     let artist: String
     let song: String
     let genre: String?

@@ -14,6 +14,7 @@ struct HomeView: View {
     @Environment(\.router) var router
     @Environment(\.geminiService) var gemini
     @State var loading: Bool = false
+    @State var errorText: String?
 
     var body: some View {
 
@@ -25,7 +26,7 @@ struct HomeView: View {
                         .frame(width: 220, height: 220)
                         .clipShape(RoundedRectangle(cornerRadius: 20))
                         .blur(radius: 8)
-                    Color.background
+                    Color.logoBackground
                         .frame(width: 200, height: 200)
                         .clipShape(RoundedRectangle(cornerRadius: 20))
                         .opacity(0.6)
@@ -46,20 +47,23 @@ struct HomeView: View {
                     .font(.headline)
                     .foregroundStyle(.text)
                 HStack {
-                    TextField("Write something like \"Road trip rock songs\"", text: $promptText, axis: .vertical)
-                        .font(.callout)
-                        .foregroundStyle(.appPrimary)
-                        .multilineTextAlignment(.leading)
-                        .lineLimit(6)
-                        .disabled(loading)
-                        .padding()
-                        .background {
-                            RoundedRectangle(cornerSize: CGSize(width: 20, height: 30))
-                                .fill(Color.white)
-                        }
-                        .onSubmit {
-                            requestPlaylist()
-                        }
+                    TextField("", text: $promptText,
+                              prompt: Text("Write something like \"Road trip rock songs\"")
+                                            .foregroundColor(.icon),
+                              axis: .vertical)
+                    .font(.callout)
+                    .foregroundStyle(.appPrimary)
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(6)
+                    .disabled(loading)
+                    .padding()
+                    .background {
+                        RoundedRectangle(cornerSize: CGSize(width: 20, height: 30))
+                            .fill(Color.promptBackground)
+                    }
+                    .onSubmit {
+                        requestPlaylist()
+                    }
                     Spacer()
                     Button(action: {
                         requestPlaylist()
@@ -73,8 +77,16 @@ struct HomeView: View {
                     .background(Circle().fill(Color.appPrimary))
                 }
                 .padding()
-                Spacer()
+                if errorText != nil {
+                    Text(errorText ?? "")
+                        .font(.system(size: 13,weight: .semibold))
+                        .foregroundStyle(.white)
+                        .padding(16)
+                        .background(RoundedRectangle(cornerSize: CGSize(width: 10, height: 10))
+                            .fill(Color.error))
                 }
+                Spacer()
+            }
             if loading {
                 LoadingView()
             }
@@ -87,8 +99,8 @@ struct HomeView: View {
             }
         })
     }
-
     func requestPlaylist() {
+        errorText = nil
         Task {
             do {
                 self.loading = true
@@ -96,7 +108,15 @@ struct HomeView: View {
                 self.loading = false
                 self.showList = true
             } catch {
-                print("Error desc: \(error)")
+                self.loading = false
+                if let err = error as? GenerativeAIServiceError {
+                    switch err {
+                    case .notValidData(let response):
+                        errorText = response
+                    case .responseEmpty:
+                        errorText = "Service did not return anything in timely manner"
+                    }
+                }
             }
         }
     }

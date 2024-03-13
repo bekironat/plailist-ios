@@ -10,7 +10,8 @@ import Foundation
 struct PreviewData {
     static let blackened = PlaylistItem(artist: "Metallica",
                                  song: "Blackened",
-                                 genre: "Trash Metal",
+                                 //genre: "Trash Metal",
+                                 //genre: "Trash Metal",
                                  year: 1988,
                                  rhythm: "fast",
                                  vocals: "clean",
@@ -20,5 +21,5 @@ struct PreviewData {
 
     static let result: GenerativePlaylistModel = GenerativePlaylistModel(playlist: [blackened],
                                                                          title: "90's trash")
-    static let playlist = Playlist(title: "Nice One", songs: [PlaylistSong(item: blackened, song: nil)])
+    static let playlist = Playlist(title: "Nice One", provider: .apple, songs: [PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil)])
 }

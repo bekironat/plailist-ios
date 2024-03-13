@@ -7,12 +7,43 @@
 
 import MusicKit
 
+enum PlaylistProvider {
+    case youtube
+    case apple
+    case spotify
+}
+typealias AppleSong = Song
+
+struct SpotifySong: Codable, Hashable {
+    let id: String
+    let name: String
+    let uri: String
+    let artist: String
+    let album: String
+    let images: [SpotifyArtwork]
+    static func == (lhs: SpotifySong, rhs: SpotifySong) -> Bool {
+        lhs.id == rhs.id
+    }
+
+    struct SpotifyArtwork: Codable, Hashable {
+        let url: String
+        let width: Int
+        let height: Int
+
+        static func == (lhs: SpotifyArtwork, rhs: SpotifyArtwork) -> Bool {
+            lhs.url == rhs.url
+        }
+    }
+
+}
+
 struct Playlist: Hashable {
     static func == (lhs: Playlist, rhs: Playlist) -> Bool {
         lhs.title == rhs.title
     }
 
     let title: String
+    let provider: PlaylistProvider
     var songs: [PlaylistSong] = []
 
 }
@@ -26,5 +57,6 @@ struct PlaylistSong: Hashable, Identifiable {
         item.id.uuidString
     }
     let item: PlaylistItem
-    let song: Song?
+    let musicSong: AppleSong?
+    let spotifySong: SpotifySong?
 }

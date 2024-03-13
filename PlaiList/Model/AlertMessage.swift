@@ -6,3 +6,9 @@
 //
 
 import Foundation
+
+struct AlertMessage: Identifiable {
+    var id: String { name }
+    let name: String
+    let message: String
+}

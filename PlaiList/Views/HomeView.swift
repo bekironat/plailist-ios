@@ -99,6 +99,7 @@ struct HomeView: View {
             }
         })
     }
+    
     func requestPlaylist() {
         errorText = nil
         Task {

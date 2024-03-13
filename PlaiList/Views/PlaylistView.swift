@@ -15,20 +15,24 @@ struct PlaylistView: View {
     @State var listenItem: PlaylistSong?
 
     var foundSongs: [PlaylistSong] {
-        list.songs.filter { $0.song != nil }
+        if  list.provider == .apple {
+            return list.songs.filter { $0.musicSong != nil }
+        } else {
+            return list.songs.filter { $0.spotifySong != nil }
+        }
     }
 
     var body: some View {
         List {
-            Text("Songs in Apple Music")
+            Text("Songs in \(list.provider == .apple ? "Apple Music" : "Spotify")")
                 .font(.title3)
                 .foregroundStyle(.text)
                 .listRowBackground(Color.rowBackground)
-                ForEach(foundSongs, id: \.item) { song in
+            ForEach(foundSongs, id: \.item.id) { song in
                         Button {
                             listenItem = song
                         } label: {
-                            SongView(listing: song)
+                            SongView(listing: song, provider: list.provider)
                         }
                 }
                 .listRowBackground(Color.rowBackground)
@@ -38,13 +42,18 @@ struct PlaylistView: View {
                 Button {
                     startPlaying()
                 } label: {
-                    (Text("Start Listening in ") + Text(Image(systemName: "applelogo")) + Text(" Music"))
+                    let text = if list.provider == .apple {
+                        (Text("Start Listening in ") +  Text(Image(systemName: "applelogo")) + Text(" Music"))
+                    } else {
+                        Text("Start Listening in ") + Text(" Spotify").font(.system(size: 20,weight: .bold))
+                    }
+                    text
                         .foregroundStyle(.white)
                         .padding()
                 }
                 .background {
                     RoundedRectangle(cornerRadius: 20)
-                        .fill(Color.appSecondary)
+                        .fill(list.provider == .apple ? Color.black : Color.spotify)
                 }
                 Spacer()
             }
@@ -56,7 +65,7 @@ struct PlaylistView: View {
         .padding()
         .background(Color.background)
         .sheet(item: $listenItem, content: { firstSong in
-            router.route(to: .player(list: Playlist(title: list.title, songs: foundSongs), playing: firstSong))
+            router.route(to: .player(list: Playlist(title: list.title, provider: list.provider, songs: foundSongs), playing: firstSong))
         })
     }
 
@@ -72,26 +81,62 @@ struct PlaylistView: View {
 
 struct SongView: View {
     let listing: PlaylistSong
+    let provider: PlaylistProvider
+
+    var imageUrl: URL? {
+        if provider == .apple {
+           return listing.musicSong?.artwork?.url(width: 64, height: 64)
+        } else {
+            return URL(string: listing.spotifySong?.images.first(where: { $0.width == 64 && $0.height == 64})?.url ?? "")
+        }
+    }
+
+    var title: String {
+        if provider == .apple {
+           return listing.musicSong?.title ?? ""
+        } else {
+            return listing.spotifySong?.name ?? ""
+        }
+    }
+
+    var artist: String {
+        if provider == .apple {
+           return listing.musicSong?.artistName ?? ""
+        } else {
+            return listing.spotifySong?.artist ?? ""
+        }
+    }
+
+    @ViewBuilder var availabilityImage: some View {
+        let available = if provider == .apple {
+            listing.musicSong == nil
+        } else {
+            listing.spotifySong == nil
+        }
+
+        Image(systemName: available ? "xmark" : "play.circle")
+            .tint(available ? Color.red : Color.appSecondary)
+    }
+
     var body: some View {
         HStack {
-            LazyImage(url: listing.song?.artwork?.url(width: 64, height: 64))
+            LazyImage(url: imageUrl)
                 .background(Color.imagePlaceholder)
                 .scaledToFit()
                 .clipped()
                 .frame(width: 64, height: 64)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(listing.song?.title ?? "")
+                Text(title)
                     .font(.callout)
                     .fontWeight(.medium)
                     .foregroundStyle(.listItem)
-                Text(listing.song?.artistName ?? "")
+                Text(artist)
                     .font(.caption)
                     .foregroundStyle(.listItem)
             }
             Spacer()
-            Image(systemName: listing.song == nil ? "xmark" : "play.circle")
-                .tint(listing.song == nil ? Color.red : Color.appSecondary)
+            availabilityImage
 
         }
     }

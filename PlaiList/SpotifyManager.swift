@@ -55,6 +55,14 @@ enum SpotifyConnectionStatus {
     case disconnected(error: String?)
 }
 
+enum SpotifyConnectAction {
+    case play(songUri: String)
+    case pause
+    case authorize
+    case none
+    case refresh
+}
+
 class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDelegate {
 
     private let SpotifyClientID = "f83ae824ed504a12b86cf4ce22f5148b"
@@ -62,6 +70,9 @@ class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDel
     static private let AccessTokenKey = "spotify-access-token-key"
 
     static let SpotifyConnectionNotification = Notification.Name("SpotifyConnectionNotification")
+    static let SpotifyTrackNotification = Notification.Name("SpotifyTrackNotification")
+
+    private var connectAction: SpotifyConnectAction = .none
 
     lazy var appRemote: SPTAppRemote = {
         let configuration = SPTConfiguration(clientID: SpotifyClientID, redirectURL: SpotifyRedirectURL)
@@ -84,10 +95,13 @@ class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDel
         if let access_token = parameters[SPTAppRemoteAccessTokenKey] {
             appRemote.connectionParameters.accessToken = access_token
             self.accessToken = access_token
+            UserDefaults.standard.setValue(Date(),forKey: "AccessTokenDate")
+            UserDefaults.standard.synchronize()
             NotificationCenter.default.post(name: Self.SpotifyConnectionNotification, object: SpotifyConnectionStatus.connected)
         } else if let errorDescription = parameters[SPTAppRemoteErrorDescriptionKey] {
             NotificationCenter.default.post(name: Self.SpotifyConnectionNotification, object: SpotifyConnectionStatus.disconnected(error: errorDescription))
         }
+
         if !appRemote.isConnected {
             appRemote.connect()
         }
@@ -105,24 +119,44 @@ class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDel
         appRemote.isConnected
     }
 
-    func resume() {
+    var isValidToken: Bool {
+        guard let date = UserDefaults.standard.object(forKey: "AccessTokenDate") as? Date else { return false }
+        let expireDate = date.addingTimeInterval(60*60)
+        return accessToken != nil && expireDate.compare(Date()) == .orderedDescending
+    }
+
+    func resume(song: SpotifySong) {
         if appRemote.isConnected {
             appRemote.playerAPI?.resume()
+        } else {
+            connectApp(action: .play(songUri: song.uri))
         }
     }
 
     func pause() {
         if appRemote.isConnected {
             appRemote.playerAPI?.pause()
+        } else {
+            connectApp(action: .pause)
         }
     }
 
-    func connect() {
-       if appRemote.isConnected == false {
-           DispatchQueue.main.async {[weak self] in
-               self?.appRemote.authorizeAndPlayURI("")
-           }
-       }
+    func authorize() {
+        DispatchQueue.main.async { [weak self] in
+            self?.connectApp(action: .authorize)
+        }
+    }
+
+    func connectApp(action: SpotifyConnectAction) {
+        var uri: String = ""
+        connectAction = action
+        switch action {
+        case .play(let songUri):
+            uri = songUri
+        default:
+            break
+        }
+        self.appRemote.authorizeAndPlayURI(uri)
     }
 
     func playSelected(_ song: SpotifySong) {
@@ -131,7 +165,7 @@ class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDel
                 print(connectionError)
             })
         } else {
-            appRemote.authorizeAndPlayURI(song.uri)
+            connectApp(action: .play(songUri: song.uri))
         }
     }
 
@@ -141,16 +175,6 @@ class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDel
                 appRemote.playerAPI?.enqueueTrackUri(uri)
             }
         }
-    }
-
-    func skipNext() {
-        appRemote.playerAPI?.skip(toNext: { result, connectionError in
-        })
-    }
-
-    func skipPrevious() {
-        appRemote.playerAPI?.skip(toPrevious: { result, connectionError in
-        })
     }
 
     func search(artist: String, song: String) async throws -> SpotifySearchResponse {
@@ -167,7 +191,7 @@ class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDel
         searchRequest.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         do {
             let (data, response) = try await URLSession.shared.data(for: searchRequest)
-            debugPrint("Spotify json: \(String(data: data, encoding: .utf8))")
+            //debugPrint("Spotify json: \(String(data: data, encoding: .utf8))")
             guard let httpResponse = response as? HTTPURLResponse,
                 httpResponse.statusCode >= 200 && httpResponse.statusCode < 400
             else {
@@ -186,14 +210,22 @@ class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDel
 
     func appRemoteDidEstablishConnection(_ appRemote: SPTAppRemote) {
         print("connected")
-        self.appRemote = appRemote
         appRemote.playerAPI?.delegate = self
         appRemote.playerAPI?.subscribe(toPlayerState: { (result, error) in
             if let error = error {
                 debugPrint(error.localizedDescription)
             }
         })
-        appRemote.playerAPI?.pause()
+
+        switch connectAction {
+        case .play:
+            appRemote.playerAPI?.resume()
+        case .pause, .authorize:
+            appRemote.playerAPI?.pause()
+        case .none, .refresh:
+            break
+        }
+        connectAction = .none
     }
 
     func appRemote(_ appRemote: SPTAppRemote, didDisconnectWithError error: Error?) {
@@ -218,5 +250,8 @@ class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDel
         print("playbackOptions.isShuffling", playerState.playbackOptions.isShuffling)
         print("playbackOptions.repeatMode", playerState.playbackOptions.repeatMode.hashValue)
         print("playbackPosition", playerState.playbackPosition)
+
+        NotificationCenter.default.post(name: Self.SpotifyTrackNotification, object: playerState)
+
     }
 }

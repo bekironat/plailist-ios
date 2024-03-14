@@ -24,9 +24,7 @@ struct PlayerView: View {
     @State private var musicSubscription: MusicSubscription?
 
     /// `true` when the player is playing.
-    private var isPlaying: Bool {
-        return (playerState.playbackStatus == .playing)
-    }
+    @State private var isPlaying: Bool = false
 
     var imageUrl: URL? {
         if playlist.provider == .apple {
@@ -138,16 +136,26 @@ struct PlayerView: View {
                 .listRowSeparatorTint(.listItem)
             }
             .scrollContentBackground(.hidden)
-
         }
         .background(Color.background)
         .task {
-            loadTracks() 
+            loadTracks()
         }
+        .onReceive(NotificationCenter.default.publisher(for: SpotifyManager.SpotifyTrackNotification), perform: { notification in
+            guard let state = notification.object as? SPTAppRemotePlayerState else { return }
+
+            selected = playlist.songs.first { listSong in
+                listSong.spotifySong?.uri == state.track.uri
+            }
+
+            self.isPlaying = !state.isPaused
+
+        })
     }
 
     func queueItemChanged() {
         Task {
+            isPlaying = (playerState.playbackStatus == .playing)
             try? await Task.sleep(nanoseconds: 1_000_000_000)
             if let currentSong = player.queue.currentEntry?.item {
                 selected = playlist.songs.first { listSong in
@@ -172,42 +180,28 @@ struct PlayerView: View {
             queueObserver = player.queue.objectWillChange.sink {
                 self.queueItemChanged()
             }
+            Task {
+                try? await play()
+            }
         } else {
             SpotifyManager.shared.loadTracks(playlist)
-        }
-        Task {
-            try? await play()
+            if let song = selected?.spotifySong {
+                SpotifyManager.shared.playSelected(song)
+            }
         }
     }
 
     private func selected(song: PlaylistSong) {
-        pause()
-        selected = song
+
         if playlist.provider == .apple {
+            pause()
+            selected = song
             loadTracks()
         } else {
-            if let spotifySong = selected?.spotifySong {
-                SpotifyManager.shared.loadTracks(playlist)
+            if let spotifySong = song.spotifySong {
                 SpotifyManager.shared.playSelected(spotifySong)
+                SpotifyManager.shared.loadTracks(playlist)
             }
-        }
-    }
-
-    private func skipPreviousSong() {
-        if playlist.provider == .apple {
-            Task {
-                try? await player.skipToPreviousEntry()
-            }
-        } else {
-            pause()
-            /*
-            if let index = playlist.songs.firstIndex(of: song), index > 0 {
-                let song = playlist.songs[index-1]
-                selected = song
-                SpotifyManager.shared.playSelected(song.spotifySong)
-            }
-             */
-            SpotifyManager.shared.skipPrevious()
         }
     }
 
@@ -218,22 +212,28 @@ struct PlayerView: View {
             } else {
                 try? await play()
             }
+            
         }
     }
 
     private func pause() {
         if playlist.provider == .apple {
             player.pause()
+            isPlaying = (playerState.playbackStatus == .playing)
         } else {
             SpotifyManager.shared.pause()
+            isPlaying = false
         }
     }
 
     private func play() async throws {
         if playlist.provider == .apple {
             try await player.play()
+            isPlaying = (playerState.playbackStatus == .playing)
         } else {
-            SpotifyManager.shared.resume()
+            if let current = selected?.spotifySong {
+                SpotifyManager.shared.resume(song: current)
+            }
         }
     }
 
@@ -243,15 +243,30 @@ struct PlayerView: View {
                 try? await self.player.skipToNextEntry()
             }
         } else {
-            pause()
-           /* if let index = playlist.songs.firstIndex(of: song), index < playlist.songs.endIndex {
+            if let current = selected, let index = playlist.songs.firstIndex(of: current), index < playlist.songs.count {
                 let song = playlist.songs[index+1]
-                selected = song
-                SpotifyManager.shared.playSelected(song.spotifySong)
-            } */
-            SpotifyManager.shared.skipNext()
+               if let spotifySong = song.spotifySong {
+                   SpotifyManager.shared.playSelected(spotifySong)
+               }
+            }
         }
     }
+
+    private func skipPreviousSong() {
+        if playlist.provider == .apple {
+            Task {
+                try? await player.skipToPreviousEntry()
+            }
+        } else {
+            if let current = selected, let index = playlist.songs.firstIndex(of: current), index > 0 {
+                let song = playlist.songs[index-1]
+                if let spotifySong = song.spotifySong {
+                    SpotifyManager.shared.playSelected(spotifySong)
+                }
+            }
+        }
+    }
+
 }
 
 #Preview {

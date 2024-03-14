@@ -18,31 +18,49 @@ struct PlaylistPreviewView: View {
     @State var hasMissingSong: Bool = false
     @State var loading: Bool = false
     @State var alertMessage: AlertMessage?
+    @State var musicAuthorizationStatus: MusicAuthorization.Status = MusicAuthorization.Status.notDetermined
 
+    fileprivate func continueToAppleMusic() {
+
+            switch musicAuthorizationStatus {
+            case .authorized:
+                Task {
+                    await self.searchAndGenerateList(provider: .apple)
+                }
+            default:
+                print("Error")
+            }
+    }
+    
+    fileprivate func continueToSpotify() {
+
+            if SpotifyManager.shared.isValidToken {
+                Task {
+                    await self.searchAndGenerateList(provider: .spotify)
+                }
+            } else {
+                SpotifyManager.shared.authorize()
+            }
+    }
+    
     var body: some View {
         ZStack {
-            List {
-                ForEach(result.playlist, id: \.song) {
-                    Label(previewTitle(item: $0), systemImage: "headphones")
-                        .foregroundStyle(.listItem)
-                        .listRowBackground(Color.rowBackground)
-                        .listRowSeparatorTint(.listItem)
+            VStack {
+                List {
+                    ForEach(result.playlist, id: \.song) {
+                        Label(previewTitle(item: $0), systemImage: "headphones")
+                            .foregroundStyle(.listItem)
+                            .listRowBackground(Color.rowBackground)
+                            .listRowSeparatorTint(.listItem)
+                    }
                 }
+                .scrollContentBackground(.hidden)
                 HStack {
                     Spacer()
-                    /*
                     Button {
-                        Task {
-                                let musicAuthorizationStatus = await MusicAuthorization.request()
-                                switch musicAuthorizationStatus {
-                                case .authorized:
-                                    await self.searchAndGenerateList(provider: .apple)
-                                default:
-                                    print("Error")
-                                }
-                        }
+                        continueToAppleMusic()
                     } label: {
-                        (Text("Generate a") + Text(Image(systemName: "applelogo")) + Text("Music").font(.system(size: 20,weight: .bold)) + Text(" playlist"))
+                        (Text("Generate a ") + Text(Image(systemName: "applelogo")) + Text(" Music").font(.system(size: 20,weight: .bold)) + Text(" playlist"))
                             .foregroundStyle(.white)
                             .font(.system(size: 20))
                             .padding()
@@ -51,15 +69,9 @@ struct PlaylistPreviewView: View {
                         RoundedRectangle(cornerRadius: 20)
                             .fill(Color.black)
                     }
-*/
+
                     Button {
-                        Task {
-                            if SpotifyManager.shared.isConnected {
-                                await self.searchAndGenerateList(provider: .spotify)
-                            } else {
-                                SpotifyManager.shared.connect()
-                            }
-                        }
+                        continueToSpotify()
                     } label: {
                         (Text("Generate a ") + Text("Spotify").font(.system(size: 20,weight: .bold)) + Text(" playlist"))
                             .font(.system(size: 20))
@@ -72,10 +84,7 @@ struct PlaylistPreviewView: View {
                     }
                     Spacer()
                 }
-                .listRowBackground(Color.rowBackground)
-                .listRowSeparatorTint(.listItem)
             }
-            .scrollContentBackground(.hidden)
 
 
             if loading {
@@ -94,8 +103,10 @@ struct PlaylistPreviewView: View {
             guard let state = notification.object as? SpotifyConnectionStatus else { return }
             switch state {
             case .connected:
-                Task {
-                    await searchAndGenerateList(provider: .spotify)
+                if !self.showPlaylist {
+                    Task {
+                        await searchAndGenerateList(provider: .spotify)
+                    }
                 }
             case .disconnected(let errorMessage):
                 alertMessage = AlertMessage(name: "Spotify Connection Error", message: errorMessage ?? "Spotify app connection can not be verified")
@@ -103,6 +114,11 @@ struct PlaylistPreviewView: View {
         }
         .alert(item: $alertMessage) { item in
             Alert(title: Text(item.name), message: Text(item.message), dismissButton: .cancel(Text("OK")))
+        }
+        .task {
+            Task {
+                self.musicAuthorizationStatus = await MusicAuthorization.request()
+            }
         }
     }
 
@@ -171,10 +187,6 @@ struct PlaylistPreviewView: View {
             }
         }
         return list
-    }
-
-    func spotifyConnect() {
-        SpotifyManager.shared.connect()
     }
 
     private func previewTitle(item: PlaylistItem) -> String {

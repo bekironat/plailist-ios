@@ -23,125 +23,77 @@
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "E604DD3F-6FF7-4BF3-9798-37504842FAFA"
+            uuid = "1A72D136-C4FA-4B58-9D7D-759F7B72E055"
             shouldBeEnabled = "Yes"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
             filePath = "PlaiList/Views/PlayerView.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "145"
-            endingLineNumber = "145"
-            landmarkName = "body"
-            landmarkType = "24">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "F717CABF-B635-44D1-9BF3-6217F079F2FC"
-            shouldBeEnabled = "Yes"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "PlaiList/Views/PlayerView.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "185"
-            endingLineNumber = "185"
-            landmarkName = "selected(song:)"
+            startingLineNumber = "161"
+            endingLineNumber = "161"
+            landmarkName = "queueItemChanged()"
             landmarkType = "7">
+            <Locations>
+               <Location
+                  uuid = "1A72D136-C4FA-4B58-9D7D-759F7B72E055 - 84ca86a216e47911"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(3) suspend resume partial function for closure #1 @Sendable () async -&gt; () in PlaiList.PlayerView.queueItemChanged() -&gt; ()"
+                  moduleName = "PlaiList"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/bekironat/Projects/PlaiList/PlaiList/Views/PlayerView.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "161"
+                  endingLineNumber = "161">
+               </Location>
+               <Location
+                  uuid = "1A72D136-C4FA-4B58-9D7D-759F7B72E055 - 225fe9a0db08df10"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(4) suspend resume partial function for closure #1 @Sendable () async -&gt; () in PlaiList.PlayerView.queueItemChanged() -&gt; ()"
+                  moduleName = "PlaiList"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/bekironat/Projects/PlaiList/PlaiList/Views/PlayerView.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "161"
+                  endingLineNumber = "161">
+               </Location>
+               <Location
+                  uuid = "1A72D136-C4FA-4B58-9D7D-759F7B72E055 - 7d7a2d7e7e5266b7"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "closure #1 (PlaiList.PlaylistSong) -&gt; Swift.Bool in closure #1 @Sendable () async -&gt; () in PlaiList.PlayerView.queueItemChanged() -&gt; ()"
+                  moduleName = "PlaiList"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/bekironat/Projects/PlaiList/PlaiList/Views/PlayerView.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "162"
+                  endingLineNumber = "162">
+               </Location>
+            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "7803EC1A-3BF0-48D7-B2C0-4E0E50162EF1"
+            uuid = "CCF1A2EF-326C-4AED-964C-A55597A729E4"
             shouldBeEnabled = "Yes"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
             filePath = "PlaiList/SpotifyManager.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "130"
-            endingLineNumber = "130"
-            landmarkName = "playSelected(_:)"
+            startingLineNumber = "216"
+            endingLineNumber = "216"
+            landmarkName = "appRemoteDidEstablishConnection(_:)"
             landmarkType = "7">
-            <Locations>
-               <Location
-                  uuid = "7803EC1A-3BF0-48D7-B2C0-4E0E50162EF1 - ba4690c314b1a444"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "PlaiList.SpotifyManager.playSelected(PlaiList.SpotifySong) -&gt; ()"
-                  moduleName = "PlaiList"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/bekironat/Projects/PlaiList/PlaiList/SpotifyManager.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "130"
-                  endingLineNumber = "130">
-               </Location>
-               <Location
-                  uuid = "7803EC1A-3BF0-48D7-B2C0-4E0E50162EF1 - aed1edfca81d5e2a"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "closure #1 (Swift.Optional&lt;Any&gt;, Swift.Optional&lt;Swift.Error&gt;) -&gt; () in PlaiList.SpotifyManager.playSelected(PlaiList.SpotifySong) -&gt; ()"
-                  moduleName = "PlaiList"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/bekironat/Projects/PlaiList/PlaiList/SpotifyManager.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "131"
-                  endingLineNumber = "131">
-               </Location>
-            </Locations>
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "6D6BBD18-7095-4A96-81A4-A5C674D873CA"
-            shouldBeEnabled = "Yes"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "PlaiList/Views/PlayerView.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "35"
-            endingLineNumber = "35"
-            landmarkName = "imageUrl"
-            landmarkType = "24">
-            <Locations>
-               <Location
-                  uuid = "6D6BBD18-7095-4A96-81A4-A5C674D873CA - 2228008d60a0b71"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "PlaiList.PlayerView.imageUrl.getter : Swift.Optional&lt;Foundation.URL&gt;"
-                  moduleName = "PlaiList"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/bekironat/Projects/PlaiList/PlaiList/Views/PlayerView.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "35"
-                  endingLineNumber = "35">
-               </Location>
-               <Location
-                  uuid = "6D6BBD18-7095-4A96-81A4-A5C674D873CA - e990ab1cf9fc236c"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "closure #1 (PlaiList.SpotifySong.SpotifyArtwork) -&gt; Swift.Bool in PlaiList.PlayerView.imageUrl.getter : Swift.Optional&lt;Foundation.URL&gt;"
-                  moduleName = "PlaiList"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/bekironat/Projects/PlaiList/PlaiList/Views/PlayerView.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "35"
-                  endingLineNumber = "35">
-               </Location>
-            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
    </Breakpoints>

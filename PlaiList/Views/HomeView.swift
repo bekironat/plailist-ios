@@ -15,7 +15,7 @@ struct HomeView: View {
     @Environment(\.geminiService) var gemini
     @State var loading: Bool = false
     @State var errorText: String?
-
+    @FocusState var isFocused: Bool
     var body: some View {
 
         ZStack {
@@ -51,6 +51,7 @@ struct HomeView: View {
                               prompt: Text("Write something like \"Road trip rock songs\"")
                                             .foregroundColor(.icon),
                               axis: .vertical)
+                    .focused($isFocused)
                     .font(.callout)
                     .foregroundStyle(.appPrimary)
                     .multilineTextAlignment(.leading)
@@ -101,6 +102,7 @@ struct HomeView: View {
     }
     
     func requestPlaylist() {
+        isFocused = false
         errorText = nil
         Task {
             do {

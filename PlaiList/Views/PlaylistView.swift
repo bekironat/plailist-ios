@@ -13,6 +13,8 @@ struct PlaylistView: View {
     let list: Playlist
     @Environment(\.router) var router
     @State var listenItem: PlaylistSong?
+    @State var alertMessage: AlertMessage?
+
 
     var foundSongs: [PlaylistSong] {
         if  list.provider == .apple {
@@ -23,20 +25,24 @@ struct PlaylistView: View {
     }
 
     var body: some View {
-        List {
-            Text("Songs in \(list.provider == .apple ? "Apple Music" : "Spotify")")
-                .font(.title3)
-                .foregroundStyle(.text)
-                .listRowBackground(Color.rowBackground)
-            ForEach(foundSongs, id: \.item.id) { song in
-                        Button {
-                            listenItem = song
-                        } label: {
-                            SongView(listing: song, provider: list.provider)
-                        }
+        VStack {
+            List {
+                Text("Songs in \(list.provider == .apple ? "Apple Music" : "Spotify")")
+                    .font(.title3)
+                    .foregroundStyle(.text)
+                    .listRowBackground(Color.rowBackground)
+                ForEach(foundSongs, id: \.item.id) { song in
+                    Button {
+                        listenItem = song
+                    } label: {
+                        SongView(listing: song, provider: list.provider)
+                    }
                 }
                 .listRowBackground(Color.rowBackground)
                 .listRowSeparatorTint(.listItem)
+            }
+            .scrollContentBackground(.hidden)
+            .scrollIndicators(.hidden)
             HStack {
                 Spacer()
                 Button {
@@ -57,16 +63,16 @@ struct PlaylistView: View {
                 }
                 Spacer()
             }
-            .listRowBackground(Color.rowBackground)
         }
-        .scrollContentBackground(.hidden)
-        .scrollIndicators(.hidden)
         .ignoresSafeArea()
         .padding()
         .background(Color.background)
         .sheet(item: $listenItem, content: { firstSong in
             router.route(to: .player(list: Playlist(title: list.title, provider: list.provider, songs: foundSongs), playing: firstSong))
         })
+        .alert(item: $alertMessage) { item in
+            Alert(title: Text(item.name), message: Text(item.message), dismissButton: .cancel(Text("OK")))
+        }
     }
 
     private func startPlaying() {

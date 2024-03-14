@@ -50,7 +50,7 @@ struct Playlist: Hashable {
 
 struct PlaylistSong: Hashable, Identifiable {
     static func == (lhs: PlaylistSong, rhs: PlaylistSong) -> Bool {
-        lhs.item == rhs.item
+        lhs.id == rhs.id
     }
 
     var id: String {

@@ -87,7 +87,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
     func sceneWillResignActive(_ scene: UIScene) {
         if SpotifyManager.shared.appRemote.isConnected {
-            SpotifyManager.shared.appRemote.disconnect()
+            SpotifyManager.shared.pause()
         }
     }
 }

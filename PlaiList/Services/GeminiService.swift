@@ -51,7 +51,7 @@ class GeminiService: GenerativeAIService {
     }
 
     func sendQuery(text: String) async throws -> GenerativePlaylistModel {
-        let query = "Generate playlist in plain json output format which contains title for playlist and  playlist field with array of list items contains artist, song, genre, year, rhythm, vocals, list of topics, list of themes and list of symbols. Playlist will be about \(text)."
+        let query = "Generate playlist in plain json output format which contains title for playlist and playlist field with array of list items contains artist, song, genre, year. Playlist will be about \(text). Title for playlist will have 'title' key. All the json field keys should be lower case. Playlist size should be between 15 to 20 tracks." //  rhythm, vocals, list of topics, list of themes and list of symbols.
 
         let response = try await chat.sendMessage(query)
         let responseText: String = response.text ?? ""

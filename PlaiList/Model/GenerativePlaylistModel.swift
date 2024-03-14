@@ -28,7 +28,7 @@ struct PlaylistItem: Codable, Hashable {
     let year: Int?
     let rhythm: String?
     let vocals: String?
-    let topics: [String]
-    let themes: [String]
-    let symbols: [String]
+    let topics: [String]?
+    let themes: [String]?
+    let symbols: [String]?
 }

@@ -136,7 +136,6 @@
 			isa = PBXGroup;
 			children = (
 				F0D0559A2B9A047E00467BB4 /* SpotifyiOS.xcframework */,
-				F0D0559D2B9A067400467BB4 /* SpotifyManager.swift */,
 				F0FF67492B8E16AF00AE0E3C /* PlaiList.entitlements */,
 				F0FF67482B8CF00200AE0E3C /* Info.plist */,
 				F0829B162B88C593001956B2 /* PreviewData.swift */,
@@ -150,6 +149,7 @@
 				F0829B0A2B87DBA9001956B2 /* NavigationRouter.swift */,
 				F0829B0C2B88A32F001956B2 /* DeviceMetrics.swift */,
 				F077F2BD2B7E53F1001099AC /* PlaiListApp.swift */,
+				F0D0559D2B9A067400467BB4 /* SpotifyManager.swift */,
 				F0322BCD2B921A040050A114 /* Launch Screen.storyboard */,
 			);
 			path = PlaiList;
@@ -438,7 +438,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = PlaiList/PlaiList.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_ASSET_PATHS = "\"PlaiList/Preview Content\"";
 				DEVELOPMENT_TEAM = V66D58V2S8;
 				ENABLE_PREVIEWS = YES;
@@ -474,7 +474,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = PlaiList/PlaiList.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_ASSET_PATHS = "\"PlaiList/Preview Content\"";
 				DEVELOPMENT_TEAM = V66D58V2S8;
 				ENABLE_PREVIEWS = YES;

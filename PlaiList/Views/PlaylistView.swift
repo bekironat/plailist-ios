@@ -70,6 +70,7 @@ struct PlaylistView: View {
         .sheet(item: $listenItem, content: { firstSong in
             router.route(to: .player(list: Playlist(title: list.title, provider: list.provider, songs: foundSongs), playing: firstSong))
         })
+
         .alert(item: $alertMessage) { item in
             Alert(title: Text(item.name), message: Text(item.message), dismissButton: .cancel(Text("OK")))
         }

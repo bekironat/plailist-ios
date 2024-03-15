@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import GoogleGenerativeAI
 
 struct HomeView: View {
     @State var promptText: String = ""
@@ -79,12 +80,14 @@ struct HomeView: View {
                 }
                 .padding()
                 if errorText != nil {
-                    Text(errorText ?? "")
-                        .font(.system(size: 13,weight: .semibold))
-                        .foregroundStyle(.white)
-                        .padding(16)
-                        .background(RoundedRectangle(cornerSize: CGSize(width: 10, height: 10))
-                            .fill(Color.error))
+                    ScrollView{
+                        Text(errorText ?? "")
+                            .font(.system(size: 13,weight: .semibold))
+                            .foregroundStyle(.white)
+                            .padding(16)
+                            .background(RoundedRectangle(cornerSize: CGSize(width: 10, height: 10))
+                                .fill(Color.error))
+                    }
                 }
                 Spacer()
             }
@@ -115,11 +118,26 @@ struct HomeView: View {
                 if let err = error as? GenerativeAIServiceError {
                     switch err {
                     case .notValidData(let response):
-                        errorText = response
+                        errorText = "AI Service response is not valid. \(response)"
                     case .responseEmpty:
-                        errorText = "Service did not return anything in timely manner"
+                        errorText = "Service did not return anything in timely manner."
                     }
                 }
+                if let err = error as? GenerateContentError {
+                    switch err {
+                    case .promptBlocked(let response):
+                        errorText = "AI thinks that The playlist you asked for has harmful content."
+                    case .unsupportedUserLocation:
+                        errorText = "Your location is not available for AI services."
+                    case .internalError(let underlyingError):
+                        errorText = "AI Service is no available at the moment."
+                    case .invalidAPIKey:
+                        errorText = "AI Service is no longer available."
+                    case .responseStoppedEarly(let reason, let response):
+                        errorText = "AI Service stopped for safety reasons."
+                    }
+                }
+                print(error)
             }
         }
     }

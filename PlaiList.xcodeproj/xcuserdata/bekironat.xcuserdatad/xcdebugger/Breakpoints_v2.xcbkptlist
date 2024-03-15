@@ -23,66 +23,6 @@
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "1A72D136-C4FA-4B58-9D7D-759F7B72E055"
-            shouldBeEnabled = "Yes"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "PlaiList/Views/PlayerView.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "161"
-            endingLineNumber = "161"
-            landmarkName = "queueItemChanged()"
-            landmarkType = "7">
-            <Locations>
-               <Location
-                  uuid = "1A72D136-C4FA-4B58-9D7D-759F7B72E055 - 84ca86a216e47911"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "(3) suspend resume partial function for closure #1 @Sendable () async -&gt; () in PlaiList.PlayerView.queueItemChanged() -&gt; ()"
-                  moduleName = "PlaiList"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/bekironat/Projects/PlaiList/PlaiList/Views/PlayerView.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "161"
-                  endingLineNumber = "161">
-               </Location>
-               <Location
-                  uuid = "1A72D136-C4FA-4B58-9D7D-759F7B72E055 - 225fe9a0db08df10"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "(4) suspend resume partial function for closure #1 @Sendable () async -&gt; () in PlaiList.PlayerView.queueItemChanged() -&gt; ()"
-                  moduleName = "PlaiList"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/bekironat/Projects/PlaiList/PlaiList/Views/PlayerView.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "161"
-                  endingLineNumber = "161">
-               </Location>
-               <Location
-                  uuid = "1A72D136-C4FA-4B58-9D7D-759F7B72E055 - 7d7a2d7e7e5266b7"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "closure #1 (PlaiList.PlaylistSong) -&gt; Swift.Bool in closure #1 @Sendable () async -&gt; () in PlaiList.PlayerView.queueItemChanged() -&gt; ()"
-                  moduleName = "PlaiList"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/bekironat/Projects/PlaiList/PlaiList/Views/PlayerView.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "162"
-                  endingLineNumber = "162">
-               </Location>
-            </Locations>
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
             uuid = "CCF1A2EF-326C-4AED-964C-A55597A729E4"
             shouldBeEnabled = "Yes"
             ignoreCount = "0"

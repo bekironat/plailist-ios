@@ -19,7 +19,20 @@ struct PreviewData {
                                  themes: [],
                                  symbols: [])
 
-    static let result: GenerativePlaylistModel = GenerativePlaylistModel(playlist: [blackened],
+    static let list = [blackened, blackened, blackened, blackened, blackened, blackened, blackened] + [blackened, blackened, blackened, blackened, blackened, blackened, blackened]
+    static let playlistSongList = [PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil),
+                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil),
+                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil),
+                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil),
+                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil),
+                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil),
+                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil),
+                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil),
+                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil),
+                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil),
+                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil)]
+
+    static let result: GenerativePlaylistModel = GenerativePlaylistModel(playlist: list,
                                                                          title: "90's trash")
-    static let playlist = Playlist(title: "Nice One", provider: .apple, songs: [PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil)])
+    static let playlist = Playlist(title: "Nice One", provider: .apple, songs: playlistSongList)
 }

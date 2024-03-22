@@ -40,6 +40,8 @@
 		F0D0559E2B9A067400467BB4 /* SpotifyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0D0559D2B9A067400467BB4 /* SpotifyManager.swift */; };
 		F0D0559F2B9A0EA100467BB4 /* SpotifyiOS.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F0D0559A2B9A047E00467BB4 /* SpotifyiOS.xcframework */; };
 		F0D055A02B9A0EA100467BB4 /* SpotifyiOS.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = F0D0559A2B9A047E00467BB4 /* SpotifyiOS.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		F0D816672BAC8C70001648FE /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0D816662BAC8C70001648FE /* OnboardingView.swift */; };
+		F0D816692BAD6F7E001648FE /* OnboardingScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0D816682BAD6F7E001648FE /* OnboardingScreenView.swift */; };
 		F0FF67472B8CCECC00AE0E3C /* PlaylistView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0FF67462B8CCECC00AE0E3C /* PlaylistView.swift */; };
 		F0FF674C2B8F4B9700AE0E3C /* Nuke in Frameworks */ = {isa = PBXBuildFile; productRef = F0FF674B2B8F4B9700AE0E3C /* Nuke */; };
 		F0FF674E2B8F4B9700AE0E3C /* NukeExtensions in Frameworks */ = {isa = PBXBuildFile; productRef = F0FF674D2B8F4B9700AE0E3C /* NukeExtensions */; };
@@ -84,6 +86,8 @@
 		F0D0559A2B9A047E00467BB4 /* SpotifyiOS.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = SpotifyiOS.xcframework; sourceTree = "<group>"; };
 		F0D0559C2B9A054A00467BB4 /* Plailist-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Plailist-Bridging-Header.h"; sourceTree = "<group>"; };
 		F0D0559D2B9A067400467BB4 /* SpotifyManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifyManager.swift; sourceTree = "<group>"; };
+		F0D816662BAC8C70001648FE /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		F0D816682BAD6F7E001648FE /* OnboardingScreenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingScreenView.swift; sourceTree = "<group>"; };
 		F0FF67462B8CCECC00AE0E3C /* PlaylistView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistView.swift; sourceTree = "<group>"; };
 		F0FF67482B8CF00200AE0E3C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		F0FF67492B8E16AF00AE0E3C /* PlaiList.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PlaiList.entitlements; sourceTree = "<group>"; };
@@ -135,6 +139,7 @@
 		F077F2BC2B7E53F1001099AC /* PlaiList */ = {
 			isa = PBXGroup;
 			children = (
+				F0D816652BAC8C4E001648FE /* OnBoarding */,
 				F0D0559A2B9A047E00467BB4 /* SpotifyiOS.xcframework */,
 				F0FF67492B8E16AF00AE0E3C /* PlaiList.entitlements */,
 				F0FF67482B8CF00200AE0E3C /* Info.plist */,
@@ -193,6 +198,15 @@
 				F0834A622BA0B01700BAD6CC /* AlertMessage.swift */,
 			);
 			path = Model;
+			sourceTree = "<group>";
+		};
+		F0D816652BAC8C4E001648FE /* OnBoarding */ = {
+			isa = PBXGroup;
+			children = (
+				F0D816662BAC8C70001648FE /* OnboardingView.swift */,
+				F0D816682BAD6F7E001648FE /* OnboardingScreenView.swift */,
+			);
+			path = OnBoarding;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -292,11 +306,13 @@
 				F0829B092B87DACB001956B2 /* EnvironmentExtensions.swift in Sources */,
 				F077F2C02B7E53F1001099AC /* HomeView.swift in Sources */,
 				F0834A632BA0B01700BAD6CC /* AlertMessage.swift in Sources */,
+				F0D816672BAC8C70001648FE /* OnboardingView.swift in Sources */,
 				F0829B0B2B87DBA9001956B2 /* NavigationRouter.swift in Sources */,
 				F0829B132B88C39B001956B2 /* PlayerView.swift in Sources */,
 				F0829B0F2B88A4C0001956B2 /* Playlist.swift in Sources */,
 				F0322BCA2B92162C0050A114 /* LoadingView.swift in Sources */,
 				F0322BCC2B92182D0050A114 /* AppImageView.swift in Sources */,
+				F0D816692BAD6F7E001648FE /* OnboardingScreenView.swift in Sources */,
 				F0829B152B88C538001956B2 /* PlaylistPreviewView.swift in Sources */,
 				F0D0559E2B9A067400467BB4 /* SpotifyManager.swift in Sources */,
 				F0FF67472B8CCECC00AE0E3C /* PlaylistView.swift in Sources */,

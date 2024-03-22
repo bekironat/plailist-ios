@@ -45,55 +45,35 @@ struct PlaylistPreviewView: View {
     
     var body: some View {
         ZStack {
+            Color.background.ignoresSafeArea()
             VStack {
-                List {
-                    ForEach(result.playlist, id: \.song) {
-                        Label(previewTitle(item: $0), systemImage: "headphones")
-                            .foregroundStyle(.listItem)
-                            .listRowBackground(Color.rowBackground)
-                            .listRowSeparatorTint(.listItem)
+                ScrollView {
+                    VStack(alignment: .leading) {
+                        Spacer(minLength: 16)
+                        ForEach(result.playlist, id: \.song) { song in
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text(song.song)
+                                    .foregroundStyle(.white)
+                                    .font(.headline)
+                                    .frame(maxWidth: .greatestFiniteMagnitude, alignment: .leading)
+                                Text(song.artist)
+                                    .foregroundStyle(.gray)
+                                    .font(.caption2)
+                                    .frame(maxWidth: .greatestFiniteMagnitude, alignment: .leading)
+                            }
+                            .padding(.bottom, 8)
+                            .padding(.horizontal, 32)
+                        }
                     }
                 }
-                .scrollContentBackground(.hidden)
-                HStack {
-                    Spacer()
-                    Button {
-                        continueToAppleMusic()
-                    } label: {
-                        (Text("Generate a ") + Text(Image(systemName: "applelogo")) + Text(" Music").font(.system(size: 20,weight: .bold)) + Text(" playlist"))
-                            .foregroundStyle(.white)
-                            .font(.system(size: 20))
-                            .padding()
-                    }
-                    .background {
-                        RoundedRectangle(cornerRadius: 20)
-                            .fill(Color.black)
-                    }
-
-                    Button {
-                        continueToSpotify()
-                    } label: {
-                        (Text("Generate a ") + Text("Spotify").font(.system(size: 20,weight: .bold)) + Text(" playlist"))
-                            .font(.system(size: 20))
-                            .foregroundStyle(.white)
-                            .padding()
-                    }
-                    .background {
-                        RoundedRectangle(cornerRadius: 20)
-                            .fill(Color.spotify)
-                    }
-                    Spacer()
-                }
+                playlistActions()
             }
-
-
             if loading {
                 LoadingView()
             }
         }
-        .ignoresSafeArea()
-        .padding()
-        .background(Color.background)
+        .navigationTitle("\(result.title)")
+        .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented:  $showPlaylist) {
             if let model = playlist {
                 router.route(to: .playlist(list: model))
@@ -119,6 +99,40 @@ struct PlaylistPreviewView: View {
             Task {
                 self.musicAuthorizationStatus = await MusicAuthorization.request()
             }
+        }
+    }
+
+    @ViewBuilder func playlistActions() -> some View {
+        HStack {
+            Spacer()
+            Button {
+                continueToAppleMusic()
+            } label: {
+                (Text("Generate a ") + Text(Image(systemName: "applelogo")) + Text(" Music").font(.system(size: 20, weight: .bold)) + Text(" playlist"))
+                    .foregroundStyle(.white)
+                    .font(.system(size: 20))
+                    .padding()
+            }
+            .background {
+                RoundedRectangle(cornerRadius: 20)
+                    .fill(Color.black)
+                    .frame(height: 64)
+            }
+
+            Button {
+                continueToSpotify()
+            } label: {
+                (Text("Generate a ") + Text("Spotify").font(.system(size: 20, weight: .bold)) + Text(" playlist"))
+                    .font(.system(size: 20))
+                    .foregroundStyle(.white)
+                    .padding()
+            }
+            .background {
+                RoundedRectangle(cornerRadius: 20)
+                    .fill(Color.spotify)
+                    .frame(height: 64)
+            }
+            Spacer()
         }
     }
 
@@ -195,5 +209,7 @@ struct PlaylistPreviewView: View {
 }
 
 #Preview {
-    PlaylistPreviewView(result: PreviewData.result)
+    NavigationStack {
+        PlaylistPreviewView(result: PreviewData.result)
+    }
 }

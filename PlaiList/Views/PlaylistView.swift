@@ -18,59 +18,60 @@ struct PlaylistView: View {
 
     var foundSongs: [PlaylistSong] {
         if  list.provider == .apple {
-            return list.songs.filter { $0.musicSong != nil }
+            //return list.songs.filter { $0.musicSong != nil }
+            return list.songs
         } else {
             return list.songs.filter { $0.spotifySong != nil }
         }
     }
 
     var body: some View {
-        VStack {
-            List {
-                Text("Songs in \(list.provider == .apple ? "Apple Music" : "Spotify")")
-                    .font(.title3)
-                    .foregroundStyle(.text)
-                    .listRowBackground(Color.rowBackground)
-                ForEach(foundSongs, id: \.item.id) { song in
+        ZStack {
+            Color.background.ignoresSafeArea()
+            VStack {
+                ScrollView {
+                    VStack(alignment: .leading) {
+                        Spacer(minLength: 16)
+                        ForEach(foundSongs, id: \.item.id) { song in
+                            Button {
+                                listenItem = song
+                            } label: {
+                                SongView(listing: song, provider: list.provider)
+                            }
+                        }
+                        .padding(.bottom, 8)
+                        .padding(.horizontal, 32)
+                    }
+                }
+                HStack {
+                    Spacer()
                     Button {
-                        listenItem = song
+                        startPlaying()
                     } label: {
-                        SongView(listing: song, provider: list.provider)
+                        let text = if list.provider == .apple {
+                            (Text("Start Listening in ") +  Text(Image(systemName: "applelogo")) + Text(" Music"))
+                        } else {
+                            Text("Start Listening in ") + Text(" Spotify").font(.system(size: 20,weight: .bold))
+                        }
+                        text
+                            .foregroundStyle(.white)
+                            .padding()
                     }
-                }
-                .listRowBackground(Color.rowBackground)
-                .listRowSeparatorTint(.listItem)
-            }
-            .scrollContentBackground(.hidden)
-            .scrollIndicators(.hidden)
-            HStack {
-                Spacer()
-                Button {
-                    startPlaying()
-                } label: {
-                    let text = if list.provider == .apple {
-                        (Text("Start Listening in ") +  Text(Image(systemName: "applelogo")) + Text(" Music"))
-                    } else {
-                        Text("Start Listening in ") + Text(" Spotify").font(.system(size: 20,weight: .bold))
+                    .background {
+                        RoundedRectangle(cornerRadius: 20)
+                            .fill(list.provider == .apple ? Color.black : Color.spotify)
                     }
-                    text
-                        .foregroundStyle(.white)
-                        .padding()
+                    Spacer()
                 }
-                .background {
-                    RoundedRectangle(cornerRadius: 20)
-                        .fill(list.provider == .apple ? Color.black : Color.spotify)
-                }
-                Spacer()
+                .padding(0)
+
             }
         }
-        .ignoresSafeArea()
-        .padding()
-        .background(Color.background)
+        .navigationTitle("Songs in \(list.provider == .apple ? "Apple Music" : "Spotify")")
+        .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $listenItem, content: { firstSong in
             router.route(to: .player(list: Playlist(title: list.title, provider: list.provider, songs: foundSongs), playing: firstSong))
         })
-
         .alert(item: $alertMessage) { item in
             Alert(title: Text(item.name), message: Text(item.message), dismissButton: .cancel(Text("OK")))
         }
@@ -83,7 +84,9 @@ struct PlaylistView: View {
 }
 
 #Preview {
-    PlaylistView(list: PreviewData.playlist)
+    NavigationStack {
+        PlaylistView(list: PreviewData.playlist)
+    }
 }
 
 struct SongView: View {
@@ -114,16 +117,6 @@ struct SongView: View {
         }
     }
 
-    @ViewBuilder var availabilityImage: some View {
-        let available = if provider == .apple {
-            listing.musicSong == nil
-        } else {
-            listing.spotifySong == nil
-        }
-
-        Image(systemName: available ? "xmark" : "play.circle")
-            .tint(available ? Color.red : Color.appSecondary)
-    }
 
     var body: some View {
         HStack {
@@ -132,19 +125,18 @@ struct SongView: View {
                 .scaledToFit()
                 .clipped()
                 .frame(width: 64, height: 64)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
                     .font(.callout)
                     .fontWeight(.medium)
-                    .foregroundStyle(.listItem)
+                    .foregroundStyle(.text)
                 Text(artist)
                     .font(.caption)
-                    .foregroundStyle(.listItem)
+                    .foregroundStyle(.gray)
             }
             Spacer()
-            availabilityImage
-
         }
     }
 }

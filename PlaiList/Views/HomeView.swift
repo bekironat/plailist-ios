@@ -20,6 +20,7 @@ struct HomeView: View {
     var body: some View {
 
         ZStack {
+            Color.background.ignoresSafeArea()
             VStack {
                 ZStack {
                     Image("logo")
@@ -27,7 +28,7 @@ struct HomeView: View {
                         .frame(width: 220, height: 220)
                         .clipShape(RoundedRectangle(cornerRadius: 20))
                         .blur(radius: 8)
-                    Color.logoBackground
+                    Color.background
                         .frame(width: 200, height: 200)
                         .clipShape(RoundedRectangle(cornerRadius: 20))
                         .opacity(0.6)
@@ -38,15 +39,13 @@ struct HomeView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 20))
                         .opacity(0.6)
                 }
-                .padding(.top, 64)
-                Text("Welcome to Plailist")
-                    .font(.title)
-                    .foregroundStyle(.text)
-                    .fontWeight(.bold)
-                    .padding(.top, 16)
+                .padding(.top, 36)
+
                 Text("What do you want to listen?")
                     .font(.headline)
                     .foregroundStyle(.text)
+                    .fontWeight(.bold)
+                    .padding(.top, 16)
                 HStack {
                     TextField("", text: $promptText,
                               prompt: Text("Write something like \"Road trip rock songs\"")
@@ -59,10 +58,6 @@ struct HomeView: View {
                     .lineLimit(6)
                     .disabled(loading)
                     .padding()
-                    .background {
-                        RoundedRectangle(cornerSize: CGSize(width: 20, height: 30))
-                            .fill(Color.promptBackground)
-                    }
                     .onSubmit {
                         requestPlaylist()
                     }
@@ -77,8 +72,14 @@ struct HomeView: View {
                     .padding(4)
                     .disabled(loading)
                     .background(Circle().fill(Color.appPrimary))
+                    .padding( 8)
+                }
+                .background {
+                    RoundedRectangle(cornerSize: CGSize(width: 20, height: 30))
+                        .fill(Color.promptBackground)
                 }
                 .padding()
+
                 if errorText != nil {
                     ScrollView{
                         Text(errorText ?? "")
@@ -91,12 +92,11 @@ struct HomeView: View {
                 }
                 Spacer()
             }
+            .padding()
             if loading {
                 LoadingView()
             }
         }
-        .ignoresSafeArea()
-        .padding()
         .navigationDestination(isPresented: $showList, destination: {
             if let results {
                 router.route(to: .preview(results: results))

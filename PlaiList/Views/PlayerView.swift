@@ -17,6 +17,10 @@ struct PlayerView: View {
     @State var selected: PlaylistSong?
     @State private var isPlaying: Bool = false
 
+    @State private var songObserver: AnyCancellable? = nil
+    @State private var playerObserver: AnyCancellable? = nil
+    @State private var spotifyObserver: AnyCancellable? = nil
+
     var imageUrl: URL? {
         if playlist.provider == .apple {
             return selected?.musicSong?.artwork?.url(width: 256, height: 256)
@@ -50,21 +54,7 @@ struct PlayerView: View {
     }
 
     var body: some View {
-            VStack(alignment: .center, spacing: 12) {
-                HStack {
-                    Spacer()
-                    Button {
-                        self.dismiss()
-                    } label: {
-                        Image(systemName: "xmark.circle")
-                            .resizable()
-                            .clipped()
-                            .scaledToFit()
-                            .frame(width: 30, height: 30)
-                            .padding(.horizontal, 36)
-                            .tint(.white)
-                    }
-                }
+            VStack(alignment: .center, spacing: 16) {
                 AppImageView(imageUrl: imageUrl)
                     .scaledToFit()
                     .clipped()
@@ -124,6 +114,7 @@ struct PlayerView: View {
                     }
                 }
                 .padding(.horizontal, 40)
+                .padding(.top, 1)
                 .tint(.white)
                 
                 ScrollView {
@@ -137,46 +128,51 @@ struct PlayerView: View {
                         }
                     }
                 }
-                .padding()
-                .padding(.top, 8)
+                .padding(.top, 16)
                 .scrollIndicators(.hidden)
             }
-            .padding()
+            .padding(.horizontal)
+            .padding(.vertical, 8)
             .background(Color.background)
-            .interactiveDismissDisabled()
             .onAppear(perform: {
-                guard let list = viewModel.playlist else  { return }
+                playerObserver?.cancel()
+                playerObserver = nil
+                songObserver?.cancel()
+                songObserver = nil
 
-                AppleMusicManager.shared.playing.sink { playing in
+                playerObserver = AppleMusicManager.shared.playing.sink { playing in
                     self.isPlaying = playing
                 }
 
-                AppleMusicManager.shared.playingSong.sink { song in
+                songObserver = AppleMusicManager.shared.playingSong.sink { song in
                     guard let song else { return }
                     self.selected = song
                 }
+
+                spotifyObserver = SpotifyManager.shared.state.sink { state in
+                    guard let state, let playlist = viewModel.playlist else { return }
+                    selected = playlist.songs.first { listSong in
+                        listSong.spotifySong?.uri == state.track.uri
+                    }
+                    self.isPlaying = !state.isPaused
+                }
                 loadTracks()
             })
-            .onReceive(NotificationCenter.default.publisher(for: SpotifyManager.SpotifyTrackNotification), perform: { notification in
-                guard let state = notification.object as? SPTAppRemotePlayerState else { return }
-
-                selected = playlist.songs.first { listSong in
-                    listSong.spotifySong?.uri == state.track.uri
-                }
-
-                self.isPlaying = !state.isPaused
-
-            })
+            .onDisappear{
+                playerObserver?.cancel()
+                playerObserver = nil
+                songObserver?.cancel()
+                songObserver = nil
+                spotifyObserver?.cancel()
+                spotifyObserver = nil
+            }
     }
 
     private func loadTracks() {
         if playlist.provider == .apple {
             AppleMusicManager.shared.loadTracks(playlist, selectedSong: selected)
         } else {
-            SpotifyManager.shared.loadTracks(playlist)
-            if let song = selected?.spotifySong {
-                SpotifyManager.shared.playSelected(song)
-            }
+            SpotifyManager.shared.loadTracks(playlist, selectedSong: selected)
         }
     }
 
@@ -187,10 +183,8 @@ struct PlayerView: View {
             selected = song
             AppleMusicManager.shared.loadTracks(playlist, selectedSong: song)
         } else {
-            if let spotifySong = song.spotifySong {
-                SpotifyManager.shared.playSelected(spotifySong)
-                SpotifyManager.shared.loadTracks(playlist)
-            }
+            selected = song
+            SpotifyManager.shared.loadTracks(playlist, selectedSong: song)
         }
     }
 
@@ -227,12 +221,7 @@ struct PlayerView: View {
         if playlist.provider == .apple {
             AppleMusicManager.shared.skipNextSong()
         } else {
-            if let current = selected, let index = playlist.songs.firstIndex(of: current), index < playlist.songs.count {
-                let song = playlist.songs[index+1]
-               if let spotifySong = song.spotifySong {
-                   SpotifyManager.shared.playSelected(spotifySong)
-               }
-            }
+            SpotifyManager.shared.skipNextSong()
         }
     }
 
@@ -240,12 +229,7 @@ struct PlayerView: View {
         if playlist.provider == .apple {
             AppleMusicManager.shared.skipPreviousSong()
         } else {
-            if let current = selected, let index = playlist.songs.firstIndex(of: current), index > 0 {
-                let song = playlist.songs[index-1]
-                if let spotifySong = song.spotifySong {
-                    SpotifyManager.shared.playSelected(spotifySong)
-                }
-            }
+            SpotifyManager.shared.skipPreviousSong()
         }
     }
 

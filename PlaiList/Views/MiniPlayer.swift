@@ -79,7 +79,8 @@ struct MiniPlayer: View {
                     .resizable()
                     .scaledToFit()
                     .tint(.white)
-                    .frame(width: 32, height: 32)
+                    .padding(6)
+                    .frame(width: 36, height: 36)
             }
         } 
         .padding()
@@ -100,7 +101,6 @@ struct MiniPlayer: View {
                 selected = playlist.songs.first { listSong in
                     listSong.spotifySong?.uri == state.track.uri
                 }
-
                 self.isPlaying = !state.isPaused
             }
         }
@@ -139,4 +139,5 @@ struct MiniPlayer: View {
 
 #Preview {
     MiniPlayer()
+        .environmentObject(ViewModel())
 }

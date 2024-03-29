@@ -15,7 +15,6 @@ struct PlaylistView: View {
     @EnvironmentObject var viewModel: ViewModel
     @State var alertMessage: AlertMessage?
 
-
     var foundSongs: [PlaylistSong] {
         if  list.provider == .apple {
             return list.songs.filter { $0.musicSong != nil }
@@ -62,9 +61,9 @@ struct PlaylistView: View {
                     }
                     Spacer()
                 }
-                .padding(0)
-
             }
+            .padding(.bottom, 16)
+
         }
         .navigationTitle("Songs in \(list.provider == .apple ? "Apple Music" : "Spotify")")
         .navigationBarTitleDisplayMode(.inline)

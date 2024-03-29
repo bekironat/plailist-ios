@@ -18,6 +18,7 @@ class AppleMusicManager {
 
     private let player = ApplicationMusicPlayer.shared
     private var queueObserver: AnyCancellable? = nil
+    private var playerObserver: AnyCancellable? = nil
     private var playerState = ApplicationMusicPlayer.shared.state
 
     private var isPlaying: Bool = false {
@@ -30,8 +31,8 @@ class AppleMusicManager {
             songSubject.send(selected)
         }
     }
-    private let songSubject = CurrentValueSubject<PlaylistSong?, Never>(nil)
-    private let playingSubject = CurrentValueSubject<Bool, Never>(false)
+    private let songSubject = PassthroughSubject<PlaylistSong?, Never>()
+    private let playingSubject = PassthroughSubject<Bool, Never>()
 
     var playingSong: AnyPublisher<PlaylistSong?, Never> { songSubject.eraseToAnyPublisher() }
     var playing: AnyPublisher<Bool, Never> { playingSubject.eraseToAnyPublisher() }
@@ -41,20 +42,34 @@ class AppleMusicManager {
         queueObserver?.cancel()
         queueObserver = nil
 
-        let songs: [Song] = playlist.songs.compactMap({ item in
-            guard let song = item.musicSong else { return  nil }
-            return song
-        })
+        playerObserver?.cancel()
+        playerObserver = nil
+        isPlaying = (playerState.playbackStatus == .playing)
 
-        selected = selectedSong
-        let song = selected?.musicSong
-        let loadedTracks = MusicItemCollection(songs)
-        player.queue = ApplicationMusicPlayer.Queue(for: loadedTracks, startingAt: song)
+        if !isPlaying || selected != selectedSong {
+            let songs: [Song] = playlist.songs.compactMap({ item in
+                guard let song = item.musicSong else { return  nil }
+                return song
+            })
+
+            selected = selectedSong
+            let song = selected?.musicSong
+            let loadedTracks = MusicItemCollection(songs)
+            player.queue = ApplicationMusicPlayer.Queue(for: loadedTracks, startingAt: song)
+
+            Task {
+                try? await play()
+                try? await Task.sleep(nanoseconds: 1000000)
+                isPlaying = (playerState.playbackStatus == .playing)
+            }
+        }
+
         queueObserver = player.queue.objectWillChange.sink {
             self.queueItemChanged(playlist)
         }
-        Task {
-            try? await play()
+
+        playerObserver = ApplicationMusicPlayer.shared.state.objectWillChange.sink {
+            self.isPlaying = ( ApplicationMusicPlayer.shared.state.playbackStatus == .playing)
         }
     }
 
@@ -78,16 +93,18 @@ class AppleMusicManager {
         }
     }
 
-        @Sendable 
         func pause() {
         player.pause()
         isPlaying = (playerState.playbackStatus == .playing)
     }
 
-        @Sendable 
         func play() async throws {
         try await player.play()
         isPlaying = (playerState.playbackStatus == .playing)
+    }
+
+    func stop() {
+        player.stop()
     }
 
     func skipNextSong() {

@@ -26,4 +26,14 @@ class ViewModel: ObservableObject {
         showPlayer = true
         showMiniPlayer = true
     }
+
+    func stopPlaying() {
+        guard let playlist else { return }
+        if playlist.provider == .apple {
+            AppleMusicManager.shared.stop()
+        } else {
+            SpotifyManager.shared.stop()
+        }
+        showMiniPlayer = false
+    }
 }

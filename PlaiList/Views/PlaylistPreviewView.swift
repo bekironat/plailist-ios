@@ -22,28 +22,30 @@ struct PlaylistPreviewView: View {
     @State var musicAuthorizationStatus: MusicAuthorization.Status = MusicAuthorization.Status.notDetermined
 
     fileprivate func continueToAppleMusic() {
-
-            switch musicAuthorizationStatus {
-            case .authorized:
-                Task {
-                    await self.searchAndGenerateList(provider: .apple)
-                }
-            default:
-                print("Error")
+        playlist = nil
+        showPlaylist = false
+        switch musicAuthorizationStatus {
+        case .authorized:
+            Task {
+                await self.searchAndGenerateList(provider: .apple)
             }
+        default:
+            print("Error")
+        }
     }
-    
+
     fileprivate func continueToSpotify() {
-
-            if SpotifyManager.shared.isValidToken {
-                Task {
-                    await self.searchAndGenerateList(provider: .spotify)
-                }
-            } else {
-                SpotifyManager.shared.authorize()
+        playlist = nil
+        showPlaylist = false
+        if SpotifyManager.shared.isValidToken {
+            Task {
+                await self.searchAndGenerateList(provider: .spotify)
             }
+        } else {
+            SpotifyManager.shared.authorize()
+        }
     }
-    
+
     var body: some View {
         ZStack {
             Color.background.ignoresSafeArea()
@@ -75,7 +77,7 @@ struct PlaylistPreviewView: View {
         }
         .navigationTitle("\(result.title)")
         .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(isPresented:  $showPlaylist) {
+        .navigationDestination(isPresented: $showPlaylist) {
             if let model = playlist {
                 router.route(to: .playlist(list: model))
             }
@@ -113,28 +115,30 @@ struct PlaylistPreviewView: View {
                     .foregroundStyle(.white)
                     .font(.system(size: 20))
                     .padding()
-            }
-            .background {
-                RoundedRectangle(cornerRadius: 20)
-                    .fill(Color.black)
-                    .frame(height: 64)
+                    .background {
+                        RoundedRectangle(cornerRadius: 20)
+                            .fill(Color.black)
+                            .frame(height: 68)
+                    }
             }
 
             Button {
                 continueToSpotify()
             } label: {
                 (Text("Generate a ") + Text("Spotify").font(.system(size: 20, weight: .bold)) + Text(" playlist"))
-                    .font(.system(size: 20))
                     .foregroundStyle(.white)
+                    .font(.system(size: 20))
                     .padding()
+                    .background {
+                        RoundedRectangle(cornerRadius: 20)
+                            .fill(Color.spotify)
+                            .frame(height: 64)
+                    }
             }
-            .background {
-                RoundedRectangle(cornerRadius: 20)
-                    .fill(Color.spotify)
-                    .frame(height: 64)
-            }
+
             Spacer()
         }
+        .padding(8)
     }
 
     fileprivate func searchInAppleMusic(_ item: PlaylistItem) async -> PlaylistSong?  {

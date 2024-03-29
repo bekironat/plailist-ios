@@ -25,7 +25,7 @@ class NavigationRouter {
             PlayerView(playlist: playlist, selected: item)
                 .navigationTitle("")
                 .toolbar(Visibility.hidden, for: .navigationBar)
-                .presentationDetents([ .medium, .large])
+                .presentationDetents([ .fraction(0.66), .large])
         case .playlist(let playlist):
             PlaylistView(list: playlist)
                 .navigationTitle(playlist.title)

@@ -14,6 +14,7 @@ struct HomeView: View {
     @State var showList = false
     @Environment(\.router) var router
     @Environment(\.geminiService) var gemini
+    @EnvironmentObject var viewModel: ViewModel
     @State var loading: Bool = false
     @State var errorText: String?
     @FocusState var isFocused: Bool
@@ -101,6 +102,9 @@ struct HomeView: View {
             if let results {
                 router.route(to: .preview(results: results))
             }
+        })
+        .onAppear(perform: {
+            viewModel.stopPlaying()
         })
     }
     

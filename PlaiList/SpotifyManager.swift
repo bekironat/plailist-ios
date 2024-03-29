@@ -72,12 +72,12 @@ class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDel
 
     static let SpotifyConnectionNotification = Notification.Name("SpotifyConnectionNotification")
     static let SpotifyTrackNotification = Notification.Name("SpotifyTrackNotification")
-
     private var connectAction: SpotifyConnectAction = .none
-
     private let stateSubject = CurrentValueSubject<SPTAppRemotePlayerState?, Never>(nil)
-
     var state: AnyPublisher<SPTAppRemotePlayerState?, Never> { stateSubject.eraseToAnyPublisher() }
+
+    private var selected: PlaylistSong?
+    private var playlist: Playlist?
 
     lazy var appRemote: SPTAppRemote = {
         let configuration = SPTConfiguration(clientID: SpotifyClientID, redirectURL: SpotifyRedirectURL)
@@ -124,6 +124,21 @@ class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDel
         appRemote.isConnected
     }
 
+    func getPlayerState() async -> SPTAppRemotePlayerState?  {
+        guard isConnected else { return nil }
+        return await withCheckedContinuation { (continuation: CheckedContinuation<SPTAppRemotePlayerState?, Never>) in
+            self.appRemote.playerAPI?.getPlayerState({ state, error in
+                if let state = state as? SPTAppRemotePlayerState {
+                    continuation.resume(returning: state)
+                } else {
+                    continuation.resume(returning: nil)
+                }
+
+            })
+        }
+
+    }
+
     var isValidToken: Bool {
         guard let date = UserDefaults.standard.object(forKey: "AccessTokenDate") as? Date else { return false }
         let expireDate = date.addingTimeInterval(60*60)
@@ -164,22 +179,53 @@ class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDel
         self.appRemote.authorizeAndPlayURI(uri)
     }
 
-    func playSelected(_ song: SpotifySong) {
+    func playSelected(_ song: PlaylistSong) {
+        guard let uri = song.spotifySong?.uri else { return }
         if appRemote.isConnected {
-            appRemote.playerAPI?.play(song.uri, asRadio: false, callback: { result, connectionError in
-                print(connectionError)
-            })
+            if selected != song {
+                appRemote.playerAPI?.play(uri, asRadio: false, callback: { result, connectionError in
+                    print(connectionError)
+                    if let result = result as? Bool, result == true {
+                        self.selected = song
+                    }
+                })
+            }
         } else {
-            connectApp(action: .play(songUri: song.uri))
+            appRemote.disconnect()
+            connectApp(action: .play(songUri: uri))
+            self.selected = song
         }
     }
 
-    func loadTracks(_ playlist: Playlist) {
-        playlist.songs.forEach { list in
-            if let uri = list.spotifySong?.uri {
-                appRemote.playerAPI?.enqueueTrackUri(uri)
+    func loadTracks(_ playlist: Playlist, selectedSong: PlaylistSong?) {
+        self.playlist = playlist
+        if let song = selectedSong {
+            playSelected(song)
+            playlist.songs.forEach { list in
+                if let uri = list.spotifySong?.uri {
+                    appRemote.playerAPI?.enqueueTrackUri(uri)
+                }
             }
         }
+    }
+
+    func skipNextSong() {
+        if let current = selected, let playlist = playlist, let index = playlist.songs.firstIndex(of: current), index < playlist.songs.count {
+            let song = playlist.songs[index+1]
+            SpotifyManager.shared.playSelected(song)
+        }
+    }
+
+    func skipPreviousSong() {
+        if let current = selected, let playlist = playlist, let index = playlist.songs.firstIndex(of: current), index > 0 {
+            let song = playlist.songs[index-1]
+            SpotifyManager.shared.playSelected(song)
+        }
+    }
+
+    func stop() {
+        appRemote.playerAPI?.pause()
+        appRemote.disconnect()
     }
 
     func search(artist: String, song: String) async throws -> SpotifySearchResponse {
@@ -238,7 +284,7 @@ class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDel
     }
 
     func appRemote(_ appRemote: SPTAppRemote, didFailConnectionAttemptWithError error: Error?) {
-        print("failed")
+        print("failed \(error)")
         appRemote.disconnect()
     }
 
@@ -255,9 +301,12 @@ class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDel
         print("playbackOptions.isShuffling", playerState.playbackOptions.isShuffling)
         print("playbackOptions.repeatMode", playerState.playbackOptions.repeatMode.hashValue)
         print("playbackPosition", playerState.playbackPosition)
-
         stateSubject.send(playerState)
-        //NotificationCenter.default.post(name: Self.SpotifyTrackNotification, object: playerState)
+
+        guard let playlist else { return }
+        selected = playlist.songs.first { listSong in
+            listSong.spotifySong?.uri == playerState.track.uri
+        }
 
     }
 }

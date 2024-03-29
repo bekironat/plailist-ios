@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F01037D92BB323AE00DA86FA /* MiniPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01037D82BB323AE00DA86FA /* MiniPlayer.swift */; };
+		F01037DB2BB3291E00DA86FA /* AppleMusicManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01037DA2BB3291E00DA86FA /* AppleMusicManager.swift */; };
+		F01037DD2BB34F8D00DA86FA /* ViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01037DC2BB34F8D00DA86FA /* ViewModel.swift */; };
 		F0322BCA2B92162C0050A114 /* LoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0322BC92B92162C0050A114 /* LoadingView.swift */; };
 		F0322BCC2B92182D0050A114 /* AppImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0322BCB2B92182D0050A114 /* AppImageView.swift */; };
 		F0322BCE2B921A040050A114 /* Launch Screen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = F0322BCD2B921A040050A114 /* Launch Screen.storyboard */; };
@@ -63,6 +66,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		F01037D82BB323AE00DA86FA /* MiniPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniPlayer.swift; sourceTree = "<group>"; };
+		F01037DA2BB3291E00DA86FA /* AppleMusicManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleMusicManager.swift; sourceTree = "<group>"; };
+		F01037DC2BB34F8D00DA86FA /* ViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModel.swift; sourceTree = "<group>"; };
 		F0322BC92B92162C0050A114 /* LoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingView.swift; sourceTree = "<group>"; };
 		F0322BCB2B92182D0050A114 /* AppImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppImageView.swift; sourceTree = "<group>"; };
 		F0322BCD2B921A040050A114 /* Launch Screen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = "Launch Screen.storyboard"; sourceTree = "<group>"; };
@@ -156,6 +162,7 @@
 				F077F2BD2B7E53F1001099AC /* PlaiListApp.swift */,
 				F0D0559D2B9A067400467BB4 /* SpotifyManager.swift */,
 				F0322BCD2B921A040050A114 /* Launch Screen.storyboard */,
+				F01037DA2BB3291E00DA86FA /* AppleMusicManager.swift */,
 			);
 			path = PlaiList;
 			sourceTree = "<group>";
@@ -186,6 +193,7 @@
 				F0FF67462B8CCECC00AE0E3C /* PlaylistView.swift */,
 				F0322BC92B92162C0050A114 /* LoadingView.swift */,
 				F0322BCB2B92182D0050A114 /* AppImageView.swift */,
+				F01037D82BB323AE00DA86FA /* MiniPlayer.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -196,6 +204,7 @@
 				F0829B062B87CA03001956B2 /* GenerativePlaylistModel.swift */,
 				F0829B0E2B88A4C0001956B2 /* Playlist.swift */,
 				F0834A622BA0B01700BAD6CC /* AlertMessage.swift */,
+				F01037DC2BB34F8D00DA86FA /* ViewModel.swift */,
 			);
 			path = Model;
 			sourceTree = "<group>";
@@ -308,6 +317,7 @@
 				F0834A632BA0B01700BAD6CC /* AlertMessage.swift in Sources */,
 				F0D816672BAC8C70001648FE /* OnboardingView.swift in Sources */,
 				F0829B0B2B87DBA9001956B2 /* NavigationRouter.swift in Sources */,
+				F01037DB2BB3291E00DA86FA /* AppleMusicManager.swift in Sources */,
 				F0829B132B88C39B001956B2 /* PlayerView.swift in Sources */,
 				F0829B0F2B88A4C0001956B2 /* Playlist.swift in Sources */,
 				F0322BCA2B92162C0050A114 /* LoadingView.swift in Sources */,
@@ -316,6 +326,8 @@
 				F0829B152B88C538001956B2 /* PlaylistPreviewView.swift in Sources */,
 				F0D0559E2B9A067400467BB4 /* SpotifyManager.swift in Sources */,
 				F0FF67472B8CCECC00AE0E3C /* PlaylistView.swift in Sources */,
+				F01037DD2BB34F8D00DA86FA /* ViewModel.swift in Sources */,
+				F01037D92BB323AE00DA86FA /* MiniPlayer.swift in Sources */,
 				F0829B0D2B88A32F001956B2 /* DeviceMetrics.swift in Sources */,
 				F0829B112B88A91B001956B2 /* ContentView.swift in Sources */,
 				F0829B172B88C593001956B2 /* PreviewData.swift in Sources */,

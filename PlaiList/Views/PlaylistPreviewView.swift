@@ -12,6 +12,7 @@ struct PlaylistPreviewView: View {
 
     let result: GenerativePlaylistModel
     @Environment(\.router) var router
+    @EnvironmentObject var viewModel: ViewModel
 
     @State var playlist: Playlist?
     @State var showPlaylist = false

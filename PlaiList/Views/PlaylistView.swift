@@ -12,14 +12,13 @@ import NukeUI
 struct PlaylistView: View {
     let list: Playlist
     @Environment(\.router) var router
-    @State var listenItem: PlaylistSong?
+    @EnvironmentObject var viewModel: ViewModel
     @State var alertMessage: AlertMessage?
 
 
     var foundSongs: [PlaylistSong] {
         if  list.provider == .apple {
-            //return list.songs.filter { $0.musicSong != nil }
-            return list.songs
+            return list.songs.filter { $0.musicSong != nil }
         } else {
             return list.songs.filter { $0.spotifySong != nil }
         }
@@ -32,11 +31,11 @@ struct PlaylistView: View {
                 ScrollView {
                     VStack(alignment: .leading) {
                         Spacer(minLength: 16)
-                        ForEach(foundSongs, id: \.item.id) { song in
+                        ForEach(foundSongs, id: \.item.id) { theSong in
                             Button {
-                                listenItem = song
+                                viewModel.selected(song: theSong, from: list)
                             } label: {
-                                SongView(listing: song, provider: list.provider)
+                                SongView(listing: theSong, provider: list.provider)
                             }
                         }
                         .padding(.bottom, 8)
@@ -69,16 +68,13 @@ struct PlaylistView: View {
         }
         .navigationTitle("Songs in \(list.provider == .apple ? "Apple Music" : "Spotify")")
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(item: $listenItem, content: { firstSong in
-            router.route(to: .player(list: Playlist(title: list.title, provider: list.provider, songs: foundSongs), playing: firstSong))
-        })
         .alert(item: $alertMessage) { item in
             Alert(title: Text(item.name), message: Text(item.message), dismissButton: .cancel(Text("OK")))
         }
     }
 
     private func startPlaying() {
-        listenItem = foundSongs.first
+        viewModel.selected(song: foundSongs.first, from: list)
     }
 
 }

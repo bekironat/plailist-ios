@@ -84,7 +84,7 @@ struct OnboardingView: View {
                     .padding(0)
                     .ignoresSafeArea()
 
-                    VStack {
+                    VStack(alignment: .trailing) {
                         Button {
                             gotoHome()
                         } label: {
@@ -95,6 +95,8 @@ struct OnboardingView: View {
                                 .padding(8)
                                 .background(Capsule(style: .circular))
                         }
+                        .padding(.vertical, 8)
+                        .padding(.horizontal, 0)
                         Spacer()
                         if selectedTab != .screen4 {
                             Button {
@@ -112,6 +114,7 @@ struct OnboardingView: View {
                                     .background(Capsule(style: .circular))
                                     .labelStyle(ReverseLabelStyle())
                             }
+                            .padding(.horizontal, 0)
                         }
                     }
                     .onChange(of: selectedTab, perform: { _ in

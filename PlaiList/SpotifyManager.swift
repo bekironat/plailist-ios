@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import Combine
 
 enum SpotifySearchError: Error {
     case NoAccessToken
@@ -73,6 +74,10 @@ class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDel
     static let SpotifyTrackNotification = Notification.Name("SpotifyTrackNotification")
 
     private var connectAction: SpotifyConnectAction = .none
+
+    private let stateSubject = CurrentValueSubject<SPTAppRemotePlayerState?, Never>(nil)
+
+    var state: AnyPublisher<SPTAppRemotePlayerState?, Never> { stateSubject.eraseToAnyPublisher() }
 
     lazy var appRemote: SPTAppRemote = {
         let configuration = SPTConfiguration(clientID: SpotifyClientID, redirectURL: SpotifyRedirectURL)
@@ -251,7 +256,8 @@ class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDel
         print("playbackOptions.repeatMode", playerState.playbackOptions.repeatMode.hashValue)
         print("playbackPosition", playerState.playbackPosition)
 
-        NotificationCenter.default.post(name: Self.SpotifyTrackNotification, object: playerState)
+        stateSubject.send(playerState)
+        //NotificationCenter.default.post(name: Self.SpotifyTrackNotification, object: playerState)
 
     }
 }

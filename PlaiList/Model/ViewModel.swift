@@ -12,7 +12,9 @@ class ViewModel: ObservableObject {
     @Published var playlist: Playlist?
     @Published var showMiniPlayer: Bool = false
     @Published var showPlayer: Bool = false
-    @Published var listenItem: PlaylistSong? 
+    @Published var selected: PlaylistSong?
+
+    var canChangeSong: Bool = true
 
     func selected(song: PlaylistSong?, from list: Playlist) {
         let foundSongs:[PlaylistSong] = if list.provider == .apple {
@@ -20,11 +22,24 @@ class ViewModel: ObservableObject {
             } else {
                  list.songs.filter { $0.spotifySong != nil }
             }
-
+        canChangeSong = false
         playlist = Playlist(title: list.title, provider: list.provider, songs: foundSongs)
-        listenItem = song
+        selected = song
         showPlayer = true
-        showMiniPlayer = true
+        Task {
+            try await Task.sleep(nanoseconds: 500000)
+            self.showMiniPlayer = true
+        }
+    }
+
+    func playlistLoaded() {
+        canChangeSong = true
+    }
+
+    func changed(_ song: PlaylistSong?) {
+        if canChangeSong {
+            selected = song
+        }
     }
 
     func stopPlaying() {

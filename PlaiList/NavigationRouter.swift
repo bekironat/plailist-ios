@@ -21,8 +21,8 @@ class NavigationRouter {
         switch route {
         case .home:
             HomeView()
-        case .player(let playlist, let item):
-            PlayerView(playlist: playlist, selected: item)
+        case .player:
+            PlayerView()
                 .navigationTitle("")
                 .toolbar(Visibility.hidden, for: .navigationBar)
                 .presentationDetents([ .fraction(0.66), .large])

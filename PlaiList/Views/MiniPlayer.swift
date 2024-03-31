@@ -91,6 +91,7 @@ struct MiniPlayer: View {
         .onAppear {
             appleSongCancellable = AppleMusicManager.shared.playingSong.sink { song in
                 self.selected = song
+                viewModel.changed(song)
             }
             applePlayingCancellable = AppleMusicManager.shared.playing.sink { playing in
                 isPlaying = playing
@@ -102,6 +103,9 @@ struct MiniPlayer: View {
                     listSong.spotifySong?.uri == state.track.uri
                 }
                 self.isPlaying = !state.isPaused
+                if let song = selected {
+                    viewModel.changed(song)
+                }
             }
         }
     }

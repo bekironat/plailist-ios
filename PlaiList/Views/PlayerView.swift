@@ -11,10 +11,8 @@ import NukeUI
 import Combine
 
 struct PlayerView: View {
-    let playlist: Playlist
-    @Environment(\.dismiss) var dismiss
+
     @EnvironmentObject var viewModel: ViewModel
-    @State var selected: PlaylistSong?
     @State private var isPlaying: Bool = false
 
     @State private var songObserver: AnyCancellable? = nil
@@ -22,35 +20,43 @@ struct PlayerView: View {
     @State private var spotifyObserver: AnyCancellable? = nil
 
     var imageUrl: URL? {
+        guard let playlist = viewModel.playlist, let selected = viewModel.selected else { return nil }
         if playlist.provider == .apple {
-            return selected?.musicSong?.artwork?.url(width: 256, height: 256)
+            return selected.musicSong?.artwork?.url(width: 256, height: 256)
         } else {
-            return URL(string: selected?.spotifySong?.images.first(where: { $0.width == 300 && $0.height == 300})?.url ?? "")
+            return URL(string: selected.spotifySong?.images.first(where: { $0.width == 300 && $0.height == 300})?.url ?? "")
         }
     }
 
     var title: String {
+        guard let playlist = viewModel.playlist, let selected = viewModel.selected else { return "" }
         if playlist.provider == .apple {
-            return selected?.musicSong?.title ?? ""
+            return selected.musicSong?.title ?? ""
         } else {
-            return selected?.spotifySong?.name ?? ""
+            return selected.spotifySong?.name ?? ""
         }
     }
 
     var artist: String {
+        guard let playlist = viewModel.playlist, let selected = viewModel.selected else { return "" }
         if playlist.provider == .apple {
-            return selected?.musicSong?.artistName ?? ""
+            return selected.musicSong?.artistName ?? ""
         } else {
-            return selected?.spotifySong?.artist ?? ""
+            return selected.spotifySong?.artist ?? ""
         }
     }
 
     var album: String {
+        guard let playlist = viewModel.playlist, let selected = viewModel.selected else { return "" }
         if playlist.provider == .apple {
-           return selected?.musicSong?.albumTitle ?? ""
+           return selected.musicSong?.albumTitle ?? ""
         } else {
-            return selected?.spotifySong?.album ?? ""
+            return selected.spotifySong?.album ?? ""
         }
+    }
+
+    var songs: [PlaylistSong] {
+        viewModel.playlist?.songs ?? []
     }
 
     var body: some View {
@@ -119,11 +125,11 @@ struct PlayerView: View {
                 
                 ScrollView {
                     VStack {
-                        ForEach(playlist.songs, id: \.item.id) { song in
+                        ForEach(songs, id: \.item.id) { song in
                             Button {
                                 selected(song: song)
                             } label: {
-                                PlayerSongView(listing: song, isPlaying: selected == song)
+                                PlayerSongView(listing: song, isPlaying: viewModel.selected == song)
                             }
                         }
                     }
@@ -139,6 +145,8 @@ struct PlayerView: View {
                 playerObserver = nil
                 songObserver?.cancel()
                 songObserver = nil
+                spotifyObserver?.cancel()
+                spotifyObserver = nil
 
                 playerObserver = AppleMusicManager.shared.playing.sink { playing in
                     self.isPlaying = playing
@@ -146,15 +154,18 @@ struct PlayerView: View {
 
                 songObserver = AppleMusicManager.shared.playingSong.sink { song in
                     guard let song else { return }
-                    self.selected = song
+                    viewModel.changed(song)
                 }
 
                 spotifyObserver = SpotifyManager.shared.state.sink { state in
                     guard let state, let playlist = viewModel.playlist else { return }
-                    selected = playlist.songs.first { listSong in
+                    let selected = playlist.songs.first { listSong in
                         listSong.spotifySong?.uri == state.track.uri
                     }
                     self.isPlaying = !state.isPaused
+                    if let song = selected {
+                        viewModel.changed(song)
+                    }
                 }
                 loadTracks()
             })
@@ -169,22 +180,24 @@ struct PlayerView: View {
     }
 
     private func loadTracks() {
+        guard let playlist = viewModel.playlist, let selected = viewModel.selected else { return }
         if playlist.provider == .apple {
             AppleMusicManager.shared.loadTracks(playlist, selectedSong: selected)
         } else {
             SpotifyManager.shared.loadTracks(playlist, selectedSong: selected)
         }
+        viewModel.playlistLoaded()
     }
 
     private func selected(song: PlaylistSong) {
-
+        guard let playlist = viewModel.playlist else { return }
         if playlist.provider == .apple {
             AppleMusicManager.shared.pause()
-            selected = song
             AppleMusicManager.shared.loadTracks(playlist, selectedSong: song)
+            viewModel.changed(song)
         } else {
-            selected = song
             SpotifyManager.shared.loadTracks(playlist, selectedSong: song)
+            viewModel.changed(song)
         }
     }
 
@@ -199,6 +212,7 @@ struct PlayerView: View {
     }
 
     private func pause() {
+        guard let playlist = viewModel.playlist else { return }
         if playlist.provider == .apple {
             AppleMusicManager.shared.pause()
         } else {
@@ -208,16 +222,18 @@ struct PlayerView: View {
     }
 
     private func play() async throws {
+        guard let playlist = viewModel.playlist, let selected = viewModel.selected else { return }
         if playlist.provider == .apple {
             try await AppleMusicManager.shared.play()
         } else {
-            if let current = selected?.spotifySong {
+            if let current = selected.spotifySong {
                 SpotifyManager.shared.resume(song: current)
             }
         }
     }
 
     private func skipNextSong() {
+        guard let playlist = viewModel.playlist else { return }
         if playlist.provider == .apple {
             AppleMusicManager.shared.skipNextSong()
         } else {
@@ -226,6 +242,7 @@ struct PlayerView: View {
     }
 
     private func skipPreviousSong() {
+        guard let playlist = viewModel.playlist else { return }
         if playlist.provider == .apple {
             AppleMusicManager.shared.skipPreviousSong()
         } else {
@@ -236,7 +253,7 @@ struct PlayerView: View {
 }
 
 #Preview {
-    PlayerView(playlist: PreviewData.playlist, selected: nil)
+    PlayerView()
         .environmentObject(ViewModel())
 }
 

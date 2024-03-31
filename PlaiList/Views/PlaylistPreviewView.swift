@@ -24,6 +24,7 @@ struct PlaylistPreviewView: View {
     fileprivate func continueToAppleMusic() {
         playlist = nil
         showPlaylist = false
+        viewModel.stopPlaying()
         switch musicAuthorizationStatus {
         case .authorized:
             Task {
@@ -37,6 +38,7 @@ struct PlaylistPreviewView: View {
     fileprivate func continueToSpotify() {
         playlist = nil
         showPlaylist = false
+        viewModel.stopPlaying()
         if SpotifyManager.shared.isValidToken {
             Task {
                 await self.searchAndGenerateList(provider: .spotify)
@@ -99,9 +101,8 @@ struct PlaylistPreviewView: View {
             Alert(title: Text(item.name), message: Text(item.message), dismissButton: .cancel(Text("OK")))
         }
         .task {
-            Task {
-                self.musicAuthorizationStatus = await MusicAuthorization.request()
-            }
+            viewModel.stopPlaying()
+            self.musicAuthorizationStatus = await MusicAuthorization.request()
         }
     }
 
@@ -216,5 +217,6 @@ struct PlaylistPreviewView: View {
 #Preview {
     NavigationStack {
         PlaylistPreviewView(result: PreviewData.result)
+            .environmentObject(ViewModel())
     }
 }

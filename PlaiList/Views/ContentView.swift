@@ -39,7 +39,7 @@ struct ContentView: View {
                 OnboardingView(show: $showOnboarding)
             })
             .sheet(isPresented: $viewModel.showPlayer, content: {
-                if let song = viewModel.listenItem, let playlist = viewModel.playlist {
+                if let song = viewModel.selected, let playlist = viewModel.playlist {
                     router.route(to: .player(list: playlist, playing: song))
                         .environmentObject(viewModel)
                 }

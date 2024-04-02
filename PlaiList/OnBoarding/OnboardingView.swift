@@ -88,7 +88,7 @@ struct OnboardingView: View {
                         Button {
                             gotoHome()
                         } label: {
-                            Text("Skip")
+                            Text("Skip".localized)
                                 .foregroundStyle(.white)
                                 .font(.callout)
                                 .fontWeight(.semibold)
@@ -106,7 +106,7 @@ struct OnboardingView: View {
                                     selectedTab = screens[index + 1]
                                 }
                             } label: {
-                                Label("Next", systemImage: "chevron.forward.2")
+                                Label("Next".localized, systemImage: "chevron.forward.2")
                                     .font(.callout)
                                     .fontWeight(.semibold)
                                     .foregroundStyle(.white)

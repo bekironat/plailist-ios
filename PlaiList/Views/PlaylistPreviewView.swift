@@ -144,11 +144,7 @@ struct PlaylistPreviewView: View {
 
     fileprivate func searchInAppleMusic(_ item: PlaylistItem) async -> PlaylistSong?  {
         do {
-            let searchTerm = "\(item.artist) , \(item.song)"
-            var searchRequest = MusicCatalogSearchRequest(term: searchTerm, types: [Song.self])
-            searchRequest.limit = 1
-            let searchResponse = try await searchRequest.response()
-            return PlaylistSong(item: item, musicSong: searchResponse.songs.first, spotifySong: nil)
+            return try await AppleMusicManager.shared.searchInAppleMusic(for: item)
         } catch {
             print("Not found Song: \(item.song) Artist: \(item.artist)")
             return nil
@@ -178,6 +174,7 @@ struct PlaylistPreviewView: View {
         return nil
     }
 
+    @MainActor
     private func searchAndGenerateList(provider: PlaylistProvider) async {
         self.loading = true
         if provider == .apple {
@@ -190,7 +187,7 @@ struct PlaylistPreviewView: View {
     }
 
     private func generateListForAppleMusic()  async -> Playlist {
-        var list = Playlist(title: result.title, provider: .apple)
+        var list = Playlist(title: result.title, provider: .apple, prompt: result.prompt ?? "")
         for item in result.playlist {
             if let song = await searchInAppleMusic(item) {
                 list.songs.append(song)
@@ -200,7 +197,7 @@ struct PlaylistPreviewView: View {
     }
 
     private func generateListForSpotify() async -> Playlist {
-        var list = Playlist(title: result.title, provider: .spotify)
+        var list = Playlist(title: result.title, provider: .spotify,  prompt: result.prompt ?? "")
         for item in result.playlist {
             if let song = await searchInSpotify(item) {
                 list.songs.append(song)

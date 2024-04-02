@@ -44,6 +44,7 @@ struct Playlist: Hashable {
 
     let title: String
     let provider: PlaylistProvider
+    let prompt: String
     var songs: [PlaylistSong] = []
 
 }

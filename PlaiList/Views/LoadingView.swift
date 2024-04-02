@@ -13,7 +13,7 @@ struct LoadingView: View {
             ProgressView()
                 .tint(.white)
                 .padding(4)
-            Text("Loading")
+            Text("Loading".localized)
                 .font(.callout)
                 .fontWeight(.semibold)
                 .foregroundStyle(.white)

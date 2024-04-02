@@ -73,6 +73,14 @@ class AppleMusicManager {
         }
     }
 
+    func searchInAppleMusic(for item: PlaylistItem) async throws -> PlaylistSong {
+        let searchTerm = "\(item.artist) , \(item.song)"
+        var searchRequest = MusicCatalogSearchRequest(term: searchTerm, types: [Song.self])
+        searchRequest.limit = 1
+        let searchResponse = try await searchRequest.response()
+        return PlaylistSong(item: item, musicSong: searchResponse.songs.first, spotifySong: nil)
+    }
+
     func queueItemChanged(_ playlist: Playlist) {
         Task {
             isPlaying = (playerState.playbackStatus == .playing)
@@ -81,6 +89,21 @@ class AppleMusicManager {
                 self.selected = playlist.songs.first { song in song.musicSong?.id == current.id }
             }
         }
+    }
+
+    func save(playlist: Playlist) async throws -> URL? {
+        let today = DateOperations.shared.todayString
+        let songs: [Song] = playlist.songs.compactMap({ item in
+            guard let song = item.musicSong else { return  nil }
+            return song
+        })
+
+        let loadedTracks = MusicItemCollection(songs)
+        var musiclist = try await MusicLibrary.shared.createPlaylist(name: "\(playlist.title) (\(today))",
+                                                                     description: "Created by PLAIList for user prompt: \(playlist.prompt)",
+                                                                     authorDisplayName: "PLAIList app",
+                                                                     items: loadedTracks)
+        return musiclist.url
     }
 
     func playPause() {

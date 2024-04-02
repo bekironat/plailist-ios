@@ -33,6 +33,6 @@ struct PreviewData {
                                    PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil)]
 
     static let result: GenerativePlaylistModel = GenerativePlaylistModel(playlist: list,
-                                                                         title: "90's trash")
-    static let playlist = Playlist(title: "Nice One", provider: .apple, songs: playlistSongList)
+                                                                         title: "90's trash", prompt: "play some 90 metal")
+    static let playlist = Playlist(title: "Nice One", provider: .apple, prompt: "Metallica songs", songs: playlistSongList)
 }

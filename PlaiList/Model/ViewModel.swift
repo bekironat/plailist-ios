@@ -7,7 +7,7 @@
 
 import Foundation
 
-
+@MainActor
 class ViewModel: ObservableObject {
     @Published var playlist: Playlist?
     @Published var showMiniPlayer: Bool = false
@@ -23,7 +23,7 @@ class ViewModel: ObservableObject {
                  list.songs.filter { $0.spotifySong != nil }
             }
         canChangeSong = false
-        playlist = Playlist(title: list.title, provider: list.provider, songs: foundSongs)
+        playlist = Playlist(title: list.title, provider: list.provider, prompt: list.prompt, songs: foundSongs)
         selected = song
         showPlayer = true
         Task {

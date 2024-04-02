@@ -73,9 +73,10 @@ class GeminiService: GenerativeAIService {
 
         guard let data = responseJson.data(using: .utf8), !responseJson.isEmpty else { throw GenerativeAIServiceError.responseEmpty }
         do {
-            let model = try JSONDecoder().decode(GenerativePlaylistModel.self, from: data)
+            var model = try JSONDecoder().decode(GenerativePlaylistModel.self, from: data)
             chatHistory.append(ModelContent(role: "user", parts: text))
             chatHistory.append(ModelContent(role: "model", parts: responseText))
+            model.prompt = text
             return model
         } catch {
             print("Error desc: \(error)")

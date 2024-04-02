@@ -14,6 +14,7 @@ struct GenerativePlaylistModel: Codable, Hashable {
     
     let playlist: [PlaylistItem]
     let title: String
+    var prompt: String?
 }
 
 struct PlaylistItem: Codable, Hashable {

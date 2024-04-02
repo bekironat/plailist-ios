@@ -9,11 +9,27 @@ import SwiftUI
 import MusicKit
 import NukeUI
 
+struct ShareSheetViewController: UIViewControllerRepresentable {
+    let url: URL
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: [url], applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {
+    }
+}
+
+struct SharableUrl: Identifiable {
+    let id = UUID()
+    let url: URL
+}
+
 struct PlaylistView: View {
     let list: Playlist
     @Environment(\.router) var router
     @EnvironmentObject var viewModel: ViewModel
     @State var alertMessage: AlertMessage?
+    @State var shareUrl:SharableUrl?
 
     var foundSongs: [PlaylistSong] {
         if  list.provider == .apple {
@@ -47,9 +63,9 @@ struct PlaylistView: View {
                         startPlaying()
                     } label: {
                         let text = if list.provider == .apple {
-                            (Text("Start Listening in ") +  Text(Image(systemName: "applelogo")) + Text(" Music"))
+                            (Text("Start Listening in ".localized) +  Text(Image(systemName: "applelogo")) + Text(" Music"))
                         } else {
-                            Text("Start Listening in ") + Text(" Spotify").font(.system(size: 20,weight: .bold))
+                            Text("Start Listening in ".localized) + Text(" Spotify").font(.system(size: 20,weight: .bold))
                         }
                         text
                             .foregroundStyle(.white)
@@ -63,12 +79,46 @@ struct PlaylistView: View {
                 }
             }
             .padding(.bottom, 16)
-
         }
-        .navigationTitle("Songs in \(list.provider == .apple ? "Apple Music" : "Spotify")")
+        .navigationTitle("Songs in \(list.provider == .apple ? "Apple Music" : "Spotify")".localized)
         .navigationBarTitleDisplayMode(.inline)
         .alert(item: $alertMessage) { item in
-            Alert(title: Text(item.name), message: Text(item.message), dismissButton: .cancel(Text("OK")))
+            Alert(title: Text(item.name), message: Text(item.message), dismissButton: .cancel(Text("OK".localized)))
+        }
+        .sheet(item: $shareUrl, content: { sharable in
+            ShareSheetViewController(url: sharable.url)
+        })
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Menu {
+                    Button(action: {
+                        Task {
+                            do {
+                                if let _ = try await AppleMusicManager.shared.save(playlist: list) {
+                                    alertMessage = AlertMessage(name: "Success", message: "Your playlist has been saved")
+                                }
+                            }
+                            catch {
+                                alertMessage = AlertMessage(name: "Error", message:error.localizedDescription)
+                            }
+                        }
+                    }, label: {Label("Save the playlist", systemImage: "arrow.down.app.fill")})
+                    Button(action: {
+                        Task {
+                            do {
+                                if let url = try await AppleMusicManager.shared.save(playlist: list) {
+                                    shareUrl = SharableUrl(url: url)
+                                }
+                            }
+                            catch {
+                                alertMessage = AlertMessage(name: "Error", message:error.localizedDescription)
+                            }
+                        }
+                    }, label: {Label("Share the playlist", systemImage: "square.and.arrow.up")})
+                } label: {
+                    Image(systemName: "ellipsis.circle.fill")
+                }
+            }
         }
     }
 

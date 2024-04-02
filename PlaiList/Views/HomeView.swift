@@ -23,14 +23,19 @@ struct HomeView: View {
         ZStack {
             Color.background.ignoresSafeArea()
             VStack {
+                Text("PLAIList")
+                    .font(/*@START_MENU_TOKEN@*/.title/*@END_MENU_TOKEN@*/)
+                    .fontWeight(.bold)
+                    .foregroundStyle(.appPrimary)
+                    .padding(.top,48)
                 ZStack {
                     Image("logo")
                         .resizable()
-                        .frame(width: 220, height: 220)
+                        .frame(width: 200, height: 200)
                         .clipShape(RoundedRectangle(cornerRadius: 20))
                         .blur(radius: 8)
                     Color.background
-                        .frame(width: 200, height: 200)
+                        .frame(width: 180, height: 180)
                         .clipShape(RoundedRectangle(cornerRadius: 20))
                         .opacity(0.6)
                         .blur(radius: 8)
@@ -40,16 +45,16 @@ struct HomeView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 20))
                         .opacity(0.6)
                 }
-                .padding(.top, 36)
+                .padding(.top, 16)
 
-                Text("What do you want to listen?")
+                Text("Tell us what do you want to listen?".localized)
                     .font(.headline)
                     .foregroundStyle(.text)
                     .fontWeight(.bold)
                     .padding(.top, 16)
                 HStack {
                     TextField("", text: $promptText,
-                              prompt: Text("Write something like \"Road trip rock songs\"")
+                              prompt: Text("Write something like \"Road trip rock songs\"".localized)
                                             .foregroundColor(.icon),
                               axis: .vertical)
                     .focused($isFocused)
@@ -122,23 +127,23 @@ struct HomeView: View {
                 if let err = error as? GenerativeAIServiceError {
                     switch err {
                     case .notValidData(let response):
-                        errorText = "AI Service response is not valid. \(response)"
+                        errorText = "AI Service response is not valid. \(response)".localized
                     case .responseEmpty:
-                        errorText = "Service did not return anything in timely manner."
+                        errorText = "Service did not return anything in timely manner.".localized
                     }
                 }
                 if let err = error as? GenerateContentError {
                     switch err {
                     case .promptBlocked(let response):
-                        errorText = "AI thinks that The playlist you asked for has harmful content."
+                        errorText = "AI thinks that The playlist you asked for has harmful content.".localized
                     case .unsupportedUserLocation:
-                        errorText = "Your location is not available for AI services."
+                        errorText = "Your location is not available for AI services.".localized
                     case .internalError(let underlyingError):
-                        errorText = "AI Service is no available at the moment."
+                        errorText = "AI Service is no available at the moment.".localized
                     case .invalidAPIKey:
-                        errorText = "AI Service is no longer available."
+                        errorText = "AI Service is no longer available.".localized
                     case .responseStoppedEarly(let reason, let response):
-                        errorText = "AI Service stopped for safety reasons."
+                        errorText = "AI Service stopped for safety reasons.".localized
                     }
                 }
                 print(error)
@@ -150,5 +155,6 @@ struct HomeView: View {
 
 #Preview {
     HomeView()
+        .environmentObject(ViewModel())
 }
 

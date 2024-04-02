@@ -27,12 +27,12 @@ struct OnboardingScreenView: View {
                     .padding(10)
             }
 
-            Text(onboarding.title)
+            Text(onboarding.title.localized)
                 .fontWeight(.bold)
                 .font(.title)
                 .padding(.vertical,16)
                 .foregroundStyle(.white)
-            Text(onboarding.text)
+            Text(onboarding.text.localized)
                 .font(.subheadline)
                 .fontWeight(.medium)
                 .multilineTextAlignment(.center)

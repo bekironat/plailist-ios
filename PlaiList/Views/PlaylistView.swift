@@ -93,25 +93,34 @@ struct PlaylistView: View {
                 Menu {
                     Button(action: {
                         Task {
-                            do {
-                                if let _ = try await AppleMusicManager.shared.save(playlist: list) {
-                                    alertMessage = AlertMessage(name: "Success", message: "Your playlist has been saved")
+
+                            if await !AppleMusicManager.shared.check(playlist: list) {
+                                do {
+                                    if let _ = try await AppleMusicManager.shared.save(playlist: list) {
+                                        alertMessage = AlertMessage(name: "Success", message: "Your playlist has been saved")
+                                    }
                                 }
-                            }
-                            catch {
-                                alertMessage = AlertMessage(name: "Error", message:error.localizedDescription)
+                                catch {
+                                    alertMessage = AlertMessage(name: "Error", message:error.localizedDescription)
+                                }
+                            } else {
+                                alertMessage = AlertMessage(name: "Error",message: "Playlist already exists")
                             }
                         }
                     }, label: {Label("Save the playlist", systemImage: "arrow.down.app.fill")})
                     Button(action: {
                         Task {
-                            do {
-                                if let url = try await AppleMusicManager.shared.save(playlist: list) {
-                                    shareUrl = SharableUrl(url: url)
+                            if let url = await AppleMusicManager.shared.fetch(playlist: list) {
+                                shareUrl = SharableUrl(url: url)
+                            } else {
+                                do {
+                                    if let url = try await AppleMusicManager.shared.save(playlist: list) {
+                                        shareUrl = SharableUrl(url: url)
+                                    }
                                 }
-                            }
-                            catch {
-                                alertMessage = AlertMessage(name: "Error", message:error.localizedDescription)
+                                catch {
+                                    alertMessage = AlertMessage(name: "Error", message:error.localizedDescription)
+                                }
                             }
                         }
                     }, label: {Label("Share the playlist", systemImage: "square.and.arrow.up")})

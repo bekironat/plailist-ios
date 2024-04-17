@@ -8,6 +8,7 @@
 import Foundation
 import MusicKit
 import Combine
+import MediaPlayer
 
 class AppleMusicManager {
 
@@ -99,11 +100,46 @@ class AppleMusicManager {
         })
 
         let loadedTracks = MusicItemCollection(songs)
-        var musiclist = try await MusicLibrary.shared.createPlaylist(name: "\(playlist.title) (\(today))",
+        let musiclist = try await MusicLibrary.shared.createPlaylist(name: "\(playlist.title) (\(today))",
                                                                      description: "Created by PLAIList for user prompt: \(playlist.prompt)",
                                                                      authorDisplayName: "PLAIList app",
                                                                      items: loadedTracks)
         return musiclist.url
+    }
+
+
+    func check(playlist: Playlist) async -> Bool {
+        let savedList = await fetch(playlist: playlist)
+        if let _ = savedList {
+            return true
+        }
+        return false
+    }
+
+    func fetchFromCatalog(id: String) async -> MusicKit.Playlist? {
+        var searchRequest = MusicCatalogResourceRequest<MusicKit.Playlist>(matching: \.id, equalTo: MusicItemID(id))
+        searchRequest.limit = 1
+        let response = try? await searchRequest.response()
+        return response?.items.first
+    }
+
+    func searchLibraryFor(playlist: Playlist) -> String? {
+        let today = DateOperations.shared.todayString
+        let searchTerm = "\(playlist.title) (\(today))"
+        let query = MPMediaQuery.playlists()
+        let predicate = MPMediaPropertyPredicate(value: searchTerm, forProperty: MPMediaPlaylistPropertyName)
+        query.addFilterPredicate(predicate)
+        guard let playlists = query.collections as? [MPMediaPlaylist] else {
+            print("No playlists found")
+            return nil
+        }
+        return playlists.first?.cloudGlobalID
+    }
+
+    func fetch(playlist: Playlist) async -> URL? {
+        guard let listId = searchLibraryFor(playlist: playlist) else { return nil }
+        let list = await fetchFromCatalog(id: listId)
+        return list?.url
     }
 
     func playPause() {

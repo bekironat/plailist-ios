@@ -39,6 +39,76 @@ struct PlaylistView: View {
         }
     }
 
+    fileprivate func saveAppleMusic() -> Task<(), Never> {
+        return Task {
+            if await !AppleMusicManager.shared.check(playlist: list) {
+                do {
+                    if let _ = try await AppleMusicManager.shared.save(playlist: list) {
+                        alertMessage = AlertMessage(name: "Success", message: "Your playlist has been saved")
+                    }
+                }
+                catch {
+                    alertMessage = AlertMessage(name: "Error", message:error.localizedDescription)
+                }
+            } else {
+                alertMessage = AlertMessage(name: "Error",message: "Playlist already exists")
+            }
+        }
+    }
+    
+    fileprivate func shareAppleMusic() -> Task<(), Never> {
+        return Task {
+            if let url = await AppleMusicManager.shared.fetch(playlist: list) {
+                shareUrl = SharableUrl(url: url)
+            } else {
+                do {
+                    if let url = try await AppleMusicManager.shared.save(playlist: list) {
+                        shareUrl = SharableUrl(url: url)
+                    }
+                }
+                catch {
+                    alertMessage = AlertMessage(name: "Error", message:error.localizedDescription)
+                }
+            }
+        }
+    }
+
+
+    fileprivate func saveSpotify() -> Task<(), Never> {
+        return Task {
+            do {
+                let spotifyList = await SpotifyManager.shared.check(playlist: list)
+                if  spotifyList == nil {
+                    let createdList = try await SpotifyManager.shared.create(playlist: list)
+                    try await SpotifyManager.shared.fill(playlist: list, id: createdList.id)
+                    alertMessage = AlertMessage(name: "Success", message: "Your playlist has been saved")
+                } else {
+                    alertMessage = AlertMessage(name: "Error",message: "Playlist already exists")
+                }
+            } catch {
+                    alertMessage = AlertMessage(name: "Error", message:error.localizedDescription)
+            }
+        }
+    }
+
+    fileprivate func shareSpotify() -> Task<(), Never> {
+        return Task {
+            do {
+                let response = await SpotifyManager.shared.check(playlist: list)
+                if let href = response?.href, let url = URL(string: href) {
+                    shareUrl = SharableUrl(url: url)
+                } else {
+                    let playlist = try await SpotifyManager.shared.create(playlist: list)
+                    if  let url = URL(string: playlist.href) {
+                        shareUrl = SharableUrl(url: url)
+                    }
+                }
+            } catch {
+                alertMessage = AlertMessage(name: "Error", message:error.localizedDescription)
+            }
+        }
+    }
+
     var body: some View {
         ZStack {
             Color.background.ignoresSafeArea()
@@ -92,36 +162,17 @@ struct PlaylistView: View {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Menu {
                     Button(action: {
-                        Task {
-
-                            if await !AppleMusicManager.shared.check(playlist: list) {
-                                do {
-                                    if let _ = try await AppleMusicManager.shared.save(playlist: list) {
-                                        alertMessage = AlertMessage(name: "Success", message: "Your playlist has been saved")
-                                    }
-                                }
-                                catch {
-                                    alertMessage = AlertMessage(name: "Error", message:error.localizedDescription)
-                                }
-                            } else {
-                                alertMessage = AlertMessage(name: "Error",message: "Playlist already exists")
-                            }
+                        if list.provider == .apple {
+                            saveAppleMusic()
+                        } else {
+                            saveSpotify()
                         }
                     }, label: {Label("Save the playlist", systemImage: "arrow.down.app.fill")})
                     Button(action: {
-                        Task {
-                            if let url = await AppleMusicManager.shared.fetch(playlist: list) {
-                                shareUrl = SharableUrl(url: url)
-                            } else {
-                                do {
-                                    if let url = try await AppleMusicManager.shared.save(playlist: list) {
-                                        shareUrl = SharableUrl(url: url)
-                                    }
-                                }
-                                catch {
-                                    alertMessage = AlertMessage(name: "Error", message:error.localizedDescription)
-                                }
-                            }
+                        if list.provider == .apple {
+                            shareAppleMusic()
+                        } else {
+                            shareSpotify()
                         }
                     }, label: {Label("Share the playlist", systemImage: "square.and.arrow.up")})
                 } label: {

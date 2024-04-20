@@ -180,6 +180,17 @@ class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDel
         appRemote.isConnected
     }
 
+    var isValidToken: Bool {
+        guard let date = UserDefaults.standard.object(forKey: "AccessTokenDate") as? Date else { return false }
+        let expireDate = date.addingTimeInterval(60*60)
+        return accessToken != nil && expireDate.compare(Date()) == .orderedDescending
+    }
+
+    var isSpotifyAvalaible: Bool {
+        guard let url = URL(string: "spotify://user") else { return false }
+       return UIApplication.shared.canOpenURL(url)
+    }
+
     func getPlayerState() async -> SPTAppRemotePlayerState?  {
         guard isConnected else { return nil }
         return await withCheckedContinuation { (continuation: CheckedContinuation<SPTAppRemotePlayerState?, Never>) in
@@ -192,12 +203,6 @@ class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDel
             })
         }
 
-    }
-
-    var isValidToken: Bool {
-        guard let date = UserDefaults.standard.object(forKey: "AccessTokenDate") as? Date else { return false }
-        let expireDate = date.addingTimeInterval(60*60)
-        return accessToken != nil && expireDate.compare(Date()) == .orderedDescending
     }
 
     func resume(song: SpotifySong) {
@@ -361,17 +366,12 @@ class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDel
         searchRequest.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         do {
             let (data, response) = try await URLSession.shared.data(for: searchRequest)
-            let jsonText = String(data: data, encoding: .utf8)
-            let responseJson = jsonText?.replacingOccurrences(of: "\\\"", with: "\"")
-                .replacingOccurrences(of: "\n", with: "")
-                .replacingOccurrences(of: "`", with: "")
             guard let httpResponse = response as? HTTPURLResponse,
                 httpResponse.statusCode >= 200 && httpResponse.statusCode < 400
             else {
                 throw SpotifySearchError.ResponseNotSuccess
             }
-            guard let jsonData = responseJson?.data(using: String.Encoding.utf8) else { throw SpotifySearchError.ResponseNotValid }
-            let json = try JSONDecoder().decode(SpotifyUser.self, from: jsonData)
+            let json = try JSONDecoder().decode(SpotifyUser.self, from: data)
             return json
         } catch {
             debugPrint(error.localizedDescription)
@@ -397,7 +397,7 @@ class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDel
         request.httpBody = jsonData
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
-            print("Spotify json: \(String(data: data, encoding: .utf8))")
+            //print("Spotify json: \(String(data: data, encoding: .utf8))")
             guard let httpResponse = response as? HTTPURLResponse,
                 httpResponse.statusCode >= 200 && httpResponse.statusCode < 400
             else {
@@ -427,7 +427,7 @@ class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDel
         request.httpBody = jsonData
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
-            print("Spotify json: \(String(data: data, encoding: .utf8))")
+            //print("Spotify json: \(String(data: data, encoding: .utf8))")
             guard let httpResponse = response as? HTTPURLResponse,
                 httpResponse.statusCode >= 200 && httpResponse.statusCode < 400
             else {
@@ -454,7 +454,6 @@ class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDel
                 debugPrint(error.localizedDescription)
             }
         })
-
         switch connectAction {
         case .play:
             appRemote.playerAPI?.resume()
@@ -500,8 +499,21 @@ class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDel
         stateSubject.send(playerState)
 
         guard let playlist else { return }
-        selected = playlist.songs.first { listSong in
+        let currentSong = playlist.songs.first { listSong in
             listSong.spotifySong?.uri == playerState.track.uri
+        }
+        if currentSong == nil {
+            if let selected {
+               let index = playlist.songs.firstIndex(where: { listSong in
+                    selected.spotifySong?.uri == listSong.spotifySong?.uri
+                })
+                if let index, playlist.songs.endIndex > index {
+                    let nextSong = playlist.songs.index(after: index)
+                    playSelected(playlist.songs[nextSong])
+                }
+            }
+        } else {
+            selected = currentSong
         }
 
     }

@@ -46,6 +46,9 @@
 		F0829B152B88C538001956B2 /* PlaylistPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0829B142B88C538001956B2 /* PlaylistPreviewView.swift */; };
 		F0829B172B88C593001956B2 /* PreviewData.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0829B162B88C593001956B2 /* PreviewData.swift */; };
 		F0834A632BA0B01700BAD6CC /* AlertMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0834A622BA0B01700BAD6CC /* AlertMessage.swift */; };
+		F0C713252BD2CC11008BE587 /* ChatContainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0C713242BD2CC11008BE587 /* ChatContainerView.swift */; };
+		F0CC4BA72BD2DC1600F98EAC /* ChatMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CC4BA62BD2DC1600F98EAC /* ChatMessage.swift */; };
+		F0CC4BC32BD3097A00F98EAC /* KeyboardResponder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CC4BC22BD3097A00F98EAC /* KeyboardResponder.swift */; };
 		F0D0559E2B9A067400467BB4 /* SpotifyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0D0559D2B9A067400467BB4 /* SpotifyManager.swift */; };
 		F0D0559F2B9A0EA100467BB4 /* SpotifyiOS.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F0D0559A2B9A047E00467BB4 /* SpotifyiOS.xcframework */; };
 		F0D055A02B9A0EA100467BB4 /* SpotifyiOS.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = F0D0559A2B9A047E00467BB4 /* SpotifyiOS.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -101,6 +104,9 @@
 		F0829B142B88C538001956B2 /* PlaylistPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistPreviewView.swift; sourceTree = "<group>"; };
 		F0829B162B88C593001956B2 /* PreviewData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewData.swift; sourceTree = "<group>"; };
 		F0834A622BA0B01700BAD6CC /* AlertMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertMessage.swift; sourceTree = "<group>"; };
+		F0C713242BD2CC11008BE587 /* ChatContainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatContainerView.swift; sourceTree = "<group>"; };
+		F0CC4BA62BD2DC1600F98EAC /* ChatMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatMessage.swift; sourceTree = "<group>"; };
+		F0CC4BC22BD3097A00F98EAC /* KeyboardResponder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardResponder.swift; sourceTree = "<group>"; };
 		F0D0559A2B9A047E00467BB4 /* SpotifyiOS.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = SpotifyiOS.xcframework; sourceTree = "<group>"; };
 		F0D0559C2B9A054A00467BB4 /* Plailist-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Plailist-Bridging-Header.h"; sourceTree = "<group>"; };
 		F0D0559D2B9A067400467BB4 /* SpotifyManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifyManager.swift; sourceTree = "<group>"; };
@@ -220,6 +226,8 @@
 				F0322BC92B92162C0050A114 /* LoadingView.swift */,
 				F0322BCB2B92182D0050A114 /* AppImageView.swift */,
 				F01037D82BB323AE00DA86FA /* MiniPlayer.swift */,
+				F0C713242BD2CC11008BE587 /* ChatContainerView.swift */,
+				F0CC4BC22BD3097A00F98EAC /* KeyboardResponder.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -231,6 +239,7 @@
 				F0829B0E2B88A4C0001956B2 /* Playlist.swift */,
 				F0834A622BA0B01700BAD6CC /* AlertMessage.swift */,
 				F01037DC2BB34F8D00DA86FA /* ViewModel.swift */,
+				F0CC4BA62BD2DC1600F98EAC /* ChatMessage.swift */,
 			);
 			path = Model;
 			sourceTree = "<group>";
@@ -349,9 +358,11 @@
 			files = (
 				F0829B092B87DACB001956B2 /* EnvironmentExtensions.swift in Sources */,
 				F03CCB682BBC441F00346007 /* AppLokalisationManager.swift in Sources */,
+				F0CC4BA72BD2DC1600F98EAC /* ChatMessage.swift in Sources */,
 				F077F2C02B7E53F1001099AC /* HomeView.swift in Sources */,
 				F0834A632BA0B01700BAD6CC /* AlertMessage.swift in Sources */,
 				F0D816672BAC8C70001648FE /* OnboardingView.swift in Sources */,
+				F0C713252BD2CC11008BE587 /* ChatContainerView.swift in Sources */,
 				F0829B0B2B87DBA9001956B2 /* NavigationRouter.swift in Sources */,
 				F01037DB2BB3291E00DA86FA /* AppleMusicManager.swift in Sources */,
 				F0829B132B88C39B001956B2 /* PlayerView.swift in Sources */,
@@ -368,6 +379,7 @@
 				F0829B0D2B88A32F001956B2 /* DeviceMetrics.swift in Sources */,
 				F0829B112B88A91B001956B2 /* ContentView.swift in Sources */,
 				F0829B172B88C593001956B2 /* PreviewData.swift in Sources */,
+				F0CC4BC32BD3097A00F98EAC /* KeyboardResponder.swift in Sources */,
 				F0829B072B87CA03001956B2 /* GenerativePlaylistModel.swift in Sources */,
 				F0829B042B87C141001956B2 /* GeminiService.swift in Sources */,
 				F077F2BE2B7E53F1001099AC /* PlaiListApp.swift in Sources */,
@@ -538,7 +550,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = PlaiList/PlaiList.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_ASSET_PATHS = "\"PlaiList/Preview Content\"";
 				DEVELOPMENT_TEAM = V66D58V2S8;
 				ENABLE_PREVIEWS = YES;
@@ -574,7 +586,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = PlaiList/PlaiList.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_ASSET_PATHS = "\"PlaiList/Preview Content\"";
 				DEVELOPMENT_TEAM = V66D58V2S8;
 				ENABLE_PREVIEWS = YES;

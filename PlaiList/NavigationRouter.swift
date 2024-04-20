@@ -12,7 +12,6 @@ enum NavigationRoute {
     case home
     case player(list: Playlist, playing: PlaylistSong)
     case playlist(list: Playlist)
-    case preview(results: GenerativePlaylistModel)
 }
 
 class NavigationRouter {
@@ -29,10 +28,6 @@ class NavigationRouter {
         case .playlist(let playlist):
             PlaylistView(list: playlist)
                 .navigationTitle(playlist.title)
-        case .preview(let results):
-            PlaylistPreviewView(result: results)
-                .navigationTitle(results.title)
-                .tint(.appPrimary)
         }
     }
 }

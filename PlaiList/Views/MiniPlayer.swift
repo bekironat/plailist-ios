@@ -56,7 +56,7 @@ struct MiniPlayer: View {
     var body: some View {
         HStack {
             LazyImage(url: imageUrl)
-                .background(Color.imagePlaceholder)
+                .background(Color.promptBackground)
                 .scaledToFit()
                 .clipped()
                 .frame(width: 48, height: 48)

@@ -10,24 +10,89 @@ import GoogleGenerativeAI
 
 struct HomeView: View {
     @State var promptText: String = ""
-    @State var results: GenerativePlaylistModel?
     @State var showList = false
+
     @Environment(\.router) var router
     @Environment(\.geminiService) var gemini
     @EnvironmentObject var viewModel: ViewModel
-    @State var loading: Bool = false
-    @State var errorText: String?
     @FocusState var isFocused: Bool
-    var body: some View {
+    @State var alertMessage: AlertMessage?
 
+    @ObservedObject private var keyboard = KeyboardResponder()
+    @State var chat: [ChatMessage] = []
+
+    fileprivate func chatPrompt() -> some View {
+        return HStack {
+            TextField("",
+                      text: $promptText,
+                      prompt: Text("Write something like \"Road trip rock songs\"".localized).foregroundColor(.appSecondary),
+                      axis: .vertical)
+            .focused($isFocused)
+            .font(.callout)
+            .foregroundStyle(.appPrimary)
+            .multilineTextAlignment(.leading)
+            .lineLimit(6)
+            .disabled(viewModel.loading)
+            .padding()
+            .onSubmit {
+                requestPlaylist()
+            }
+            Spacer()
+            Button(action: {
+                requestPlaylist()
+            }, label: {
+                Image(systemName: "paperplane.fill")
+                    .tint(.white)
+                    .frame(width: 30, height: 30)
+            })
+            .padding(4)
+            .disabled(viewModel.loading)
+            .background(Circle().fill(Color.appPrimary))
+            .padding(8)
+        }
+        .background {
+            RoundedRectangle(cornerSize: CGSize(width: 20, height: 30))
+                .fill(Color.promptBackground)
+        }
+        .padding()
+    }
+
+    @ViewBuilder fileprivate func chatScreen() -> some View {
+        ForEach(chat, id: \.id) { message in
+            switch(message.type) {
+            case .error:
+                ChatContainerView(direction: .left) {
+                    Text(message.text)
+                        .font(.system(size: 13,weight: .semibold))
+                        .foregroundStyle(.white)
+                        .padding(16)
+                        .background(RoundedRectangle(cornerSize: CGSize(width: 10, height: 10))
+                            .fill(Color.error))
+                        .tag(message.id)
+                }
+            case .text:
+                ChatContainerView(direction: message.origin == .system ? .left : .right) {
+                    Text(message.text)
+                        .font(.system(size: 13,weight: .semibold))
+                        .foregroundStyle(.white)
+                        .padding()
+                        .tag(message.id)
+                }
+            case .result:
+                if let playlist = message.result {
+                    ChatContainerView(direction: .left) {
+                        PlaylistPreviewView(result: playlist, showPlaylist: $showList)
+                            .tag(message.id)
+                    }
+                }
+            }
+        }
+    }
+
+    var body: some View {
         ZStack {
             Color.background.ignoresSafeArea()
-            VStack {
-                Text("PLAIList")
-                    .font(/*@START_MENU_TOKEN@*/.title/*@END_MENU_TOKEN@*/)
-                    .fontWeight(.bold)
-                    .foregroundStyle(.appPrimary)
-                    .padding(.top,48)
+            VStack(spacing: 0) {
                 ZStack {
                     Image("logo")
                         .resizable()
@@ -45,85 +110,77 @@ struct HomeView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 20))
                         .opacity(0.6)
                 }
-                .padding(.top, 16)
-
-                Text("Tell us what do you want to listen?".localized)
-                    .font(.headline)
-                    .foregroundStyle(.text)
-                    .fontWeight(.bold)
-                    .padding(.top, 16)
-                HStack {
-                    TextField("", text: $promptText,
-                              prompt: Text("Write something like \"Road trip rock songs\"".localized)
-                                            .foregroundColor(.icon),
-                              axis: .vertical)
-                    .focused($isFocused)
-                    .font(.callout)
-                    .foregroundStyle(.appPrimary)
-                    .multilineTextAlignment(.leading)
-                    .lineLimit(6)
-                    .disabled(loading)
-                    .padding()
-                    .onSubmit {
-                        requestPlaylist()
-                    }
-                    Spacer()
-                    Button(action: {
-                        requestPlaylist()
-                    }, label: {
-                        Image(systemName: "paperplane.fill")
-                            .tint(.white)
-                            .frame(width: 30, height: 30)
-                    })
-                    .padding(4)
-                    .disabled(loading)
-                    .background(Circle().fill(Color.appPrimary))
-                    .padding( 8)
-                }
-                .background {
-                    RoundedRectangle(cornerSize: CGSize(width: 20, height: 30))
-                        .fill(Color.promptBackground)
-                }
                 .padding()
-
-                if errorText != nil {
-                    ScrollView{
-                        Text(errorText ?? "")
-                            .font(.system(size: 13,weight: .semibold))
-                            .foregroundStyle(.white)
-                            .padding(16)
-                            .background(RoundedRectangle(cornerSize: CGSize(width: 10, height: 10))
-                                .fill(Color.error))
-                    }
-                }
                 Spacer()
             }
-            .padding()
-            if loading {
+
+            VStack {
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        VStack {
+                            Spacer(minLength: 200)
+                            ChatContainerView(direction: .left) {
+                                Text("Tell us what do you want to listen?".localized)
+                                    .font(.headline)
+                                    .foregroundStyle(.text)
+                                    .fontWeight(.bold)
+                                    .padding()
+                            }
+                            chatScreen()
+                        }
+                        .padding(.horizontal, 16)
+                    }
+                    .onChange(of: chat.last) { message in
+                        guard let message else { return }
+                        proxy.scrollTo(message.id)
+                    }
+                }
+                chatPrompt()
+            }
+            if viewModel.loading {
                 LoadingView()
             }
         }
-        .navigationDestination(isPresented: $showList, destination: {
-            if let results {
-                router.route(to: .preview(results: results))
-            }
-        })
         .onAppear(perform: {
             viewModel.stopPlaying()
         })
+        .navigationDestination(isPresented: $showList) {
+            if let model = viewModel.playlist {
+                router.route(to: .playlist(list: model))
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: SpotifyManager.SpotifyConnectionNotification)) { notification in
+            guard let state = notification.object as? SpotifyConnectionStatus else { return }
+            switch state {
+            case .connected:
+                if let results = viewModel.generativeResult, !self.showList {
+                    Task {
+                        await viewModel.searchAndGenerateList(provider: .spotify, result: results)
+                        showList = true
+                    }
+                }
+            case .disconnected(let errorMessage):
+                alertMessage = AlertMessage(name: "Spotify Connection Error", message: errorMessage ?? "Spotify app connection can not be verified")
+            }
+        }
+        .alert(item: $alertMessage) { item in
+            Alert(title: Text(item.name), message: Text(item.message), dismissButton: .cancel(Text("OK")))
+        }
     }
-    
+
     func requestPlaylist() {
         isFocused = false
-        errorText = nil
+        chat.append(ChatMessage(origin: .user, type: .text, text: promptText))
         Task {
             do {
-                self.loading = true
-                self.results = try await gemini.sendQuery(text: promptText)
-                self.loading = false
-                self.showList = true
+                viewModel.loading = true
+                let results = try await gemini.generateContent(text: promptText)
+                viewModel.generativeResult = results
+                chat.append(ChatMessage(origin: .system, type: .result, result: results))
+                viewModel.loading = false
             } catch {
-                self.loading = false
+                viewModel.loading = false
+                var errorText = ""
                 if let err = error as? GenerativeAIServiceError {
                     switch err {
                     case .notValidData(let response):
@@ -146,6 +203,7 @@ struct HomeView: View {
                         errorText = "AI Service stopped for safety reasons.".localized
                     }
                 }
+                chat.append(ChatMessage(origin: .system, type: .error, text: errorText))
                 print(error)
             }
         }

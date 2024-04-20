@@ -10,9 +10,11 @@ import Foundation
 @MainActor
 class ViewModel: ObservableObject {
     @Published var playlist: Playlist?
+    @Published var generativeResult: GenerativePlaylistModel?
     @Published var showMiniPlayer: Bool = false
     @Published var showPlayer: Bool = false
     @Published var selected: PlaylistSong?
+    @Published var loading: Bool = false
 
     var canChangeSong: Bool = true
 
@@ -50,5 +52,68 @@ class ViewModel: ObservableObject {
             SpotifyManager.shared.stop()
         }
         showMiniPlayer = false
+    }
+
+    @MainActor
+     func searchAndGenerateList(provider: PlaylistProvider, result: GenerativePlaylistModel) async {
+        self.loading = true
+        if provider == .apple {
+            self.playlist = await generateListForAppleMusic(result)
+        } else {
+            self.playlist = await generateListForSpotify(result)
+        }
+        self.loading = false
+    }
+
+    private func generateListForAppleMusic(_ result: GenerativePlaylistModel)  async -> Playlist {
+        var list = Playlist(title: result.title, provider: .apple, prompt: result.prompt ?? "")
+        for item in result.playlist {
+            if let song = await searchInAppleMusic(item) {
+                list.songs.append(song)
+            }
+        }
+        return list
+    }
+
+    private func generateListForSpotify(_ result: GenerativePlaylistModel) async -> Playlist {
+        var list = Playlist(title: result.title, provider: .spotify,  prompt: result.prompt ?? "")
+        for item in result.playlist {
+            if let song = await searchInSpotify(item) {
+                list.songs.append(song)
+            }
+        }
+        return list
+    }
+
+    fileprivate func searchInAppleMusic(_ item: PlaylistItem) async -> PlaylistSong?  {
+        do {
+            return try await AppleMusicManager.shared.searchInAppleMusic(for: item)
+        } catch {
+            print("Not found Song: \(item.song) Artist: \(item.artist)")
+            return nil
+        }
+    }
+
+    fileprivate func searchInSpotify(_ item: PlaylistItem) async -> PlaylistSong? {
+        do {
+            let searchResponse = try await SpotifyManager.shared.search(artist: item.artist, song: item.song)
+            if let song = searchResponse.tracks.items.first {
+                let artwork = song.album.images?.map({ SpotifySong.SpotifyArtwork(url: $0.url,
+                                                                                  width: $0.width,
+                                                                                  height: $0.height)}) ?? []
+                return PlaylistSong(item: item,
+                                    musicSong: nil,
+                                    spotifySong: SpotifySong(id: song.id,
+                                                             name: song.name,
+                                                             uri: song.uri,
+                                                             artist: song.artists.first?.name ?? "",
+                                                             album: song.album.name,
+                                                             images: artwork))
+            }
+
+        } catch {
+            print("Not found Song: \(item.song) Artist: \(item.artist)")
+        }
+        return nil
     }
 }

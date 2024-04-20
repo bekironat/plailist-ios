@@ -20,7 +20,7 @@ struct AppImageView: View {
                         .resizable()
                         .aspectRatio(contentMode: resizeMode)
                 } else {
-                    Color.imagePlaceholder
+                    Color.promptBackground
                 }
             }
         }

@@ -23,9 +23,20 @@ struct ContentView: View {
             VStack(spacing: 0) {
                 NavigationStack(path: $path) {
                     HomeView()
+                        .navigationTitle("PLAIList")
+                        .navigationBarTitleDisplayMode(.inline)
                         .background(Color.background)
-                        .ignoresSafeArea()
                         .padding(0)
+                        .toolbar {
+                            ToolbarItem(placement: .principal) {
+                                VStack {
+                                    Text("PLAIList")
+                                        .font(/*@START_MENU_TOKEN@*/.title/*@END_MENU_TOKEN@*/)
+                                        .fontWeight(.bold)
+                                        .foregroundStyle(.appPrimary)
+                                }
+                            }
+                        }
                 }
                 if viewModel.showMiniPlayer {
                     miniPlayer

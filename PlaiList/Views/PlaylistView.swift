@@ -80,7 +80,7 @@ struct PlaylistView: View {
                 let spotifyList = await SpotifyManager.shared.check(playlist: list)
                 if  spotifyList == nil {
                     let createdList = try await SpotifyManager.shared.create(playlist: list)
-                    try await SpotifyManager.shared.fill(playlist: list, id: createdList.id)
+                    let _ = try await SpotifyManager.shared.fill(playlist: list, id: createdList.id)
                     alertMessage = AlertMessage(name: "Success", message: "Your playlist has been saved")
                 } else {
                     alertMessage = AlertMessage(name: "Error",message: "Playlist already exists")
@@ -150,7 +150,7 @@ struct PlaylistView: View {
             }
             .padding(.bottom, 16)
         }
-        .navigationTitle("Songs in \(list.provider == .apple ? "Apple Music" : "Spotify")".localized)
+        .navigationTitle(list.title)
         .navigationBarTitleDisplayMode(.inline)
         .alert(item: $alertMessage) { item in
             Alert(title: Text(item.name), message: Text(item.message), dismissButton: .cancel(Text("OK".localized)))
@@ -226,7 +226,7 @@ struct SongView: View {
     var body: some View {
         HStack {
             LazyImage(url: imageUrl)
-                .background(Color.imagePlaceholder)
+                .background(Color.promptBackground)
                 .scaledToFit()
                 .clipped()
                 .frame(width: 64, height: 64)

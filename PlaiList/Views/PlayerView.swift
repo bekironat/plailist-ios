@@ -284,7 +284,7 @@ struct PlayerSongView: View {
     var body: some View {
         HStack {
             AppImageView(imageUrl: imageUrl)
-                .background(Color.imagePlaceholder)
+                .background(Color.promptBackground)
                 .scaledToFit()
                 .clipped()
                 .frame(width: 64, height: 64)

@@ -23,52 +23,6 @@
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "379C55AF-E116-45F9-B13D-68C893EA7801"
-            shouldBeEnabled = "Yes"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "PlaiList/SpotifyManager.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "378"
-            endingLineNumber = "378"
-            landmarkName = "fetchUser()"
-            landmarkType = "7">
-            <Locations>
-               <Location
-                  uuid = "379C55AF-E116-45F9-B13D-68C893EA7801 - 4f05fac2896e51b8"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "(3) suspend resume partial function for PlaiList.SpotifyManager.fetchUser() async throws -&gt; PlaiList.SpotifyUser"
-                  moduleName = "PlaiList"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/bekironat/Projects/PlaiList/PlaiList/SpotifyManager.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "378"
-                  endingLineNumber = "378">
-               </Location>
-               <Location
-                  uuid = "379C55AF-E116-45F9-B13D-68C893EA7801 - e15fa7197e45f3b9"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "(4) suspend resume partial function for PlaiList.SpotifyManager.fetchUser() async throws -&gt; PlaiList.SpotifyUser"
-                  moduleName = "PlaiList"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/bekironat/Projects/PlaiList/PlaiList/SpotifyManager.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "378"
-                  endingLineNumber = "378">
-               </Location>
-            </Locations>
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
             uuid = "EB6DC8B8-7AE8-4C30-B6C2-AE4C660F1AF5"
             shouldBeEnabled = "Yes"
             ignoreCount = "0"
@@ -85,16 +39,16 @@
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "555470DD-3A21-499F-BF69-A22FBB965EF1"
+            uuid = "0D5A44D6-AB25-45C5-9DF8-077B67374A7E"
             shouldBeEnabled = "Yes"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
             filePath = "PlaiList/SpotifyManager.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "431"
-            endingLineNumber = "431"
-            landmarkName = "fill(playlist:id:)"
+            startingLineNumber = "506"
+            endingLineNumber = "506"
+            landmarkName = "playerStateDidChange(_:)"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>

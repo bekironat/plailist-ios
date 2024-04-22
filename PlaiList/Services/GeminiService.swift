@@ -33,8 +33,9 @@ protocol GenerativeAIService {
 class GeminiService: GenerativeAIService {
 
     private static let inputExample = """
+    You are a music expert that can find and recommend songs for users who are seaching for good quality music.
     Generate playlist which we can define it with these words "Best heavy metal songs", playlist size must be between 20 or 35 songs. Songs should be available on Apple Music and Spotify streaming services. Playlist should not contain dublicate songs with same name and artist. Json output fields' names should have same example output fields' name.
-    If output json fields are missing set them as null.
+    If output json fields are missing set them as null. Try to maximize the variation of songs and artist.
     """
 
     private static let outputExample = """
@@ -44,240 +45,172 @@ class GeminiService: GenerativeAIService {
         {
             "song": "Trooper",
             "album": "Two minutes to midnight",
-            "artist": "Iron Maiden",
-            "genre": "New wave of British Metal",
-            "year": 1981
+            "artist": "Iron Maiden"
         },
         {
             "song": "Fade to black",
             "album": "Master of puppets",
-            "artist": "Metallica",
-            "genre": "Trash Metal",
-            "year": 1985
+            "artist": "Metallica"
         },
         {
             "song": "Holy Diver",
             "album": "Holy Diver",
-            "artist": "Dio",
-            "genre": "Heavy Metal",
-            "year": 1983
+            "artist": "Dio"
         },
         {
             "song": "Crazy Train",
             "album": "Blizzard of Ozz",
-            "artist": "Ozzy Osbourne",
-            "genre": "Heavy Metal",
-            "year": 1980
+            "artist": "Ozzy Osbourne"
         },
         {
             "song": "Black Wind, Fire and Steel",
             "album": "Fighting the World",
-            "artist": "Manowar",
-            "genre": "Heavy Metal",
-            "year": 1987
+            "artist": "Manowar"
         },
         {
             "song": "Neon Knights",
             "album": "Heaven & Hell",
-            "artist": "Black Sabbath",
-            "genre": "Heavy Metal",
-            "year": 1980
+            "artist": "Black Sabbath"
         },
         {
             "song": "Peace Sells",
             "album": "Peace Sells... But Who's Buying?",
-            "artist": "Megadeth",
-            "genre": "Trash Metal",
-            "year": 1986
+            "artist": "Megadeth"
         },
         {
             "song": "I Wanna Be Somebody",
             "album": "W.A.S.P.",
-            "artist": "W.A.S.P.",
-            "genre": "Heavy Metal",
-            "year": 1984
+            "artist": "W.A.S.P."
         },
         {
             "song": "Eternal Rains Will Come",
             "album": "Pale Communion",
-            "artist": "Opeth",
-            "genre": "Heavy Metal",
-            "year": 2010
+            "artist": "Opeth"
         },
         {
             "song": "Painkiller",
             "album": "Painkiller",
-            "artist": "Judas Priest",
-            "genre": "Heavy Metal",
-            "year": 1990
+            "artist": "Judas Priest"
         },
         {
             "song": "Got the Time",
             "album": "Persistence of Time",
-            "artist": "Anthrax",
-            "genre": "Trash Metal",
-            "year": 1992
+            "artist": "Anthrax"
         },
         {
             "song": "Pull Me Under",
             "album": "Images and Words",
-            "artist": "Dream Theater",
-            "genre": "Progressiwe Metal",
-            "year": 1992
+            "artist": "Dream Theater"
         },
         {
             "song": "Aerials",
             "album": "Toxicity",
-            "artist": "System Of A Down",
-            "genre": "Trash Metal",
-            "year": 2001
+            "artist": "System Of A Down"
         },
         {
             "song": "Schism",
             "album": "Lateralus",
-            "artist": "TOOL",
-            "genre": "Progressiwe Rock",
-            "year": 2001
+            "artist": "TOOL"
         },
         {
             "song": "Tornado Of Souls",
             "album": "Rust In Peace",
-            "artist": "Megadeth",
-            "genre": "Trash Metal",
-            "year": 1990
+            "artist": "Megadeth"
         },
         {
             "song": "Nothing Else Matters",
             "album": "Black Album",
-            "artist": "Metallica",
-            "genre": "Heavy Metal",
-            "year": 1991
+            "artist": "Metallica"
         },
         {
             "song": "Tears of the Dragon",
             "album": "Balls to Picasso",
-            "artist": "Bruce Dickinson",
-            "genre": "Heavy Metal",
-            "year": 1994
+            "artist": "Bruce Dickinson"
         },
         {
             "song": "Fear of the Dark",
             "album": "Fear of the Dark",
-            "artist": "Iron Maiden",
-            "genre": "NWOBHM",
-            "year": 1992
+            "artist": "Iron Maiden"
         },
         {
             "song": "Meet Your Maker",
             "album": "Foregone",
-            "artist": "In Flames",
-            "genre": "Trash Metal",
-            "year": 2023
+            "artist": "In Flames"
         },
         {
             "song": "Alma Mater",
             "album": "Wolfheart",
-            "artist": "Moonspell",
-            "genre": "Death Rock",
-            "year": 2001
+            "artist": "Moonspell"
         },
         {
             "song": "The Shadow Of The Abattoir",
             "album": "In The Court Of The Dragon",
-            "artist": "Trivium",
-            "genre": "Trash Metal",
-            "year": 2022
+            "artist": "Trivium"
         },
         {
             "song": "Raining Blood",
             "album": "Reign In Blood",
-            "artist": "Slayer",
-            "genre": "Trash Metal",
-            "year": 1986
+            "artist": "Slayer"
         },
         {
             "song": "Ich will",
             "album": "Mutter",
-            "artist": "Rammstein",
-            "genre": "Heavy Metal",
-            "year": 2001
+            "artist": "Rammstein"
         },
         {
             "song": "Sultan's Curse",
             "album": "Emperor of Sand",
-            "artist": "Mastodon",
-            "genre": "Heavy Metal",
-            "year": 2012
+            "artist": "Mastodon"
         },
         {
             "song": "Square Hammer",
             "album": "Meliora",
-            "artist": "Ghost",
-            "genre": "Heavy Metal",
-            "year": 2010
+            "artist": "Ghost"
         },
         {
             "song": "Numb",
             "album": "Meteora",
-            "artist": "LINKIN PARK",
-            "genre": "Death Rock",
-            "year": 2001
+            "artist": "LINKIN PARK"
         },
         {
             "song": "Everytime I Die",
             "album": "Follow the Reaper",
-            "artist": "Children of Bodom",
-            "genre": "Death Metal",
-            "year": 2000
+            "artist": "Children of Bodom"
         },
         {
             "song": "Forward Momentum",
             "album": "Atoma",
-            "artist": "Dark Tranquillity",
-            "genre": "Heavy Metal",
-            "year": 2016
+            "artist": "Dark Tranquillity"
         },
         {
             "song": "Halo",
             "album": "The Blackening",
-            "artist": "Machine Head",
-            "genre": "Trash Metal",
-            "year": 2009
+            "artist": "Machine Head"
         },
         {
             "song": "End of All Hope",
             "album": "Century Child",
-            "artist": "Nightwish",
-            "genre": "Power Metal",
-            "year": 1998
+            "artist": "Nightwish"
         },
         {
             "song": "The Bard's Song",
             "album": "Somewhere Far Beyond",
-            "artist": "Blind Guardian",
-            "genre": "Power Metal",
-            "year": 1998
+            "artist": "Blind Guardian"
         },
         {
             "song": "Perfect Gentleman",
             "album": "Master of the Rings",
-            "artist": "Helloween",
-            "genre": "Power Metal",
-            "year": 1994
+            "artist": "Helloween"
         },
         {
             "song": "And the Bands Played on",
             "album": "Denim and Leather",
-            "artist": "Saxon",
-            "genre": "Power Metal",
-            "year": 1989
+            "artist": "Saxon"
         },
         {
             "song": "Badlands",
             "album": "Blessing In Disguise",
-            "artist": "Metal Church",
-            "genre": "Trash Metal",
-            "year": 1989
+            "artist": "Metal Church"
         }
     ]
     }"
@@ -292,9 +225,9 @@ class GeminiService: GenerativeAIService {
 
     init() {
         let config = GenerationConfig(
-            temperature: 0.9,
-            topP: 1,
-            topK: 1,
+            temperature: 0.85,
+            topP: 0.75,
+            topK: 24,
             maxOutputTokens: 6144
         )
 
@@ -319,7 +252,8 @@ class GeminiService: GenerativeAIService {
     func sendQuery(text: String) async throws -> GenerativePlaylistModel {
         let spotify = SpotifyManager.shared.isSpotifyAvalaible ? " and Spotify" : ""
         let query = """
-        Generate playlist in plain json output format which contains title for playlist and playlist field with array of list items contains artist, song, genre, year. We can define tracks with these words " \(text) ". Title for playlist will have 'title' key. All the json field keys should be lower case. Playlist size should be between 15 to 20 tracks. Songs should be available on Apple Music\(spotify) streaming services.
+        You are a music expert that can find and recommend songs for users who are seaching for good quality music.
+        Generate playlist in plain json output format which contains title for playlist and playlist field with array of list items contains artist, song, genre, year. We can define tracks with these words " \(text) ". Title for playlist will have 'title' key. All the json field keys should be lower case. Playlist size should be between 15 to 20 tracks. Songs should be available on Apple Music\(spotify) streaming services. Try to maximize the variation of songs and artist.
         """ //  rhythm, vocals, list of topics, list of themes and list of symbols.
 
         let response = try await chat.sendMessage(query)
@@ -328,7 +262,8 @@ class GeminiService: GenerativeAIService {
         if let text = extractJSONString(from: responseText) {
             responseJson = text.replacingOccurrences(of: "\\\"", with: "\"")
                 .replacingOccurrences(of: "\n", with: "")
-                .replacingOccurrences(of: "`", with: "")
+                .replacingOccurrences(of: "`", with: "'")
+                .replacingOccurrences(of:"'", with: "'")
         }
         print("Gemini response: \(responseText)")
 
@@ -348,8 +283,9 @@ class GeminiService: GenerativeAIService {
     func generateContent(text: String) async throws -> GenerativePlaylistModel {
         let spotify = SpotifyManager.shared.isSpotifyAvalaible ? " and Spotify" : ""
         let input = """
-         Generate playlist which we can define it with these words " \(text) ", playlist size must be between 20 or 35 songs. Songs should be available on Apple Music\(spotify) streaming services. Playlist should not contain dublicate songs. Json output fields' names should have same example output fields' name.
+         Generate playlist which we can define it with these words " \(text) ", playlist size must be between 20 or 35 songs. Songs should be available on Apple Music\(spotify) streaming services. Json output fields' names should have same example output fields' name. Try to maximize the variation of songs and artist. Playlist should not contain dublicate songs with same name and artist.
          """
+
         let example = GenerativeAIPrompt(input: Self.inputExample,
                                          output: Self.outputExample)
         let query = GenerativeAIPrompt(input:  input,
@@ -359,36 +295,41 @@ class GeminiService: GenerativeAIService {
                                                         example.promptOutput,
                                                         query.promptInput,
                                                         query.promptOutput)
-        let responseText: String = response.text ?? ""
-        var responseJson = ""
-        if let text = extractJSONString(from: responseText) {
-            responseJson = text.replacingOccurrences(of: "\\\"", with: "\"")
-                .replacingOccurrences(of: "\n", with: "")
-                .replacingOccurrences(of: "`", with: "")
-        }
-        print("Gemini response: \(responseText)")
-
+        let json = extractJSONString(from: response.text ) ?? ""
+        let responseJson = json.replacingOccurrences(of: "\\\"", with: "\"")
+            .replacingOccurrences(of: "\n", with: "")
+            .replacingOccurrences(of: "`", with: "")
+            .replacingOccurrences(of: "\'", with: "'")
+        print("Gemini response frrmatted: \(responseJson)")
         guard let data = responseJson.data(using: .utf8), !responseJson.isEmpty else { throw GenerativeAIServiceError.responseEmpty }
         do {
-            var model = try JSONDecoder().decode(GenerativePlaylistModel.self, from: data)
-            //chatHistory.append(ModelContent(role: "user", parts: text))
-            //chatHistory.append(ModelContent(role: "model", parts: responseText))
-            model.prompt = text
+            let playlistModel = try JSONDecoder().decode(GenerativePlaylistModel.self, from: data)
+            let filtered: [PlaylistItem] = removeDuplicates(from:  playlistModel.playlist)
+            let model = GenerativePlaylistModel(playlist: filtered, title: playlistModel.title, prompt: text)
             return model
         } catch {
             print("Error desc: \(error)")
-            throw GenerativeAIServiceError.notValidData(response: responseText)
+            throw GenerativeAIServiceError.notValidData(response: response.text ?? "")
         }
     }
 
-    private func extractJSONString(from text: String) -> String? {
+    private func removeDuplicates(from playlist: [PlaylistItem]) -> [PlaylistItem] {
+        var uniqueSongs = Set<String>()
+        var result = [PlaylistItem]()
+
+        for item in playlist {
+            if !uniqueSongs.contains(item.id) {
+                uniqueSongs.insert(item.id)
+                result.append(item)
+            }
+        }
+        return result
+    }
+
+    private func extractJSONString(from text: String?) -> String? {
+        guard let text else { return nil }
         var jsonString: String?
-        // This pattern attempts to match simple JSON objects and arrays.
-        // Note: This is a very basic approach and might not work for all JSON structures, especially nested ones.
-        //let pattern = #"(\{[^{}]*\}|\[[^\[\]]*\])"#
         let pattern = #"\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}"#
-
-
         do {
             let regex = try NSRegularExpression(pattern: pattern, options: [])
             let nsRange = NSRange(text.startIndex..<text.endIndex, in: text)

@@ -10,13 +10,7 @@ import Foundation
 struct PreviewData {
     static let blackened = PlaylistItem(artist: "Metallica",
                                  song: "Blackened",
-                                 genre: "Trash Metal",
-                                 year: 1988,
-                                 rhythm: "fast",
-                                 vocals: "clean",
-                                 topics: [],
-                                 themes: [],
-                                 symbols: [])
+                                 album: "Trash Metal")
 
     static let list = [blackened, blackened, blackened, blackened, blackened, blackened, blackened] + [blackened, blackened, blackened, blackened, blackened, blackened, blackened]
     static let playlistSongList = [PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil),

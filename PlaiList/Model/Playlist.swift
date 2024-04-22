@@ -53,9 +53,8 @@ struct PlaylistSong: Hashable, Identifiable {
     static func == (lhs: PlaylistSong, rhs: PlaylistSong) -> Bool {
         lhs.id == rhs.id
     }
-
     var id: String {
-        item.id.uuidString
+        item.id
     }
     let item: PlaylistItem
     let musicSong: AppleSong?

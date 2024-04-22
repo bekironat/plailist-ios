@@ -13,8 +13,10 @@ enum MessageDirection {
 }
 
 struct ChatContainerView<V:View>: View {
+    @EnvironmentObject var viewModel: ViewModel
     let direction: MessageDirection
     let content: () -> V
+
     @ViewBuilder var sender: some View {
         if direction == .left {
             Image("logo")
@@ -28,11 +30,17 @@ struct ChatContainerView<V:View>: View {
         }
     }
 
-
     var body: some View {
             HStack {
                 if direction == .right {
                     Spacer()
+                    if viewModel.loading  {
+                        ProgressView()
+                            .tint(.white)
+                            .padding(.top, 0)
+                            .padding(.trailing, 8)
+                            .padding(.bottom, 10)
+                    }
                 }
                 VStack(alignment: direction == .left ? .leading : .trailing) {
                     content()

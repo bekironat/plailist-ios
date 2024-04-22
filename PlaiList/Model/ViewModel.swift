@@ -62,10 +62,13 @@ class ViewModel: ObservableObject {
         } else {
             self.playlist = await generateListForSpotify(result)
         }
+         if let playlist {
+             FirebaseAnalytics.sendGenerated(playlist: playlist)
+         }
         self.loading = false
     }
 
-    private func generateListForAppleMusic(_ result: GenerativePlaylistModel)  async -> Playlist {
+    private func generateListForAppleMusic(_ result: GenerativePlaylistModel) async -> Playlist {
         var list = Playlist(title: result.title, provider: .apple, prompt: result.prompt ?? "")
         for item in result.playlist {
             if let song = await searchInAppleMusic(item) {

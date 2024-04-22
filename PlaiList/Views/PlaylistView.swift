@@ -95,11 +95,12 @@ struct PlaylistView: View {
         return Task {
             do {
                 let response = await SpotifyManager.shared.check(playlist: list)
-                if let href = response?.href, let url = URL(string: href) {
+                if let href = response?.externalUrls?.spotify,  let url = URL(string: href) {
                     shareUrl = SharableUrl(url: url)
                 } else {
                     let playlist = try await SpotifyManager.shared.create(playlist: list)
-                    if  let url = URL(string: playlist.href) {
+                    let _ = try await SpotifyManager.shared.fill(playlist: list, id: playlist.id)
+                    if let href = playlist.externalUrls?.spotify, let url = URL(string: href) {
                         shareUrl = SharableUrl(url: url)
                     }
                 }

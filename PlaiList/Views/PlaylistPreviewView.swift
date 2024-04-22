@@ -11,7 +11,7 @@ import MusicKit
 struct PlaylistPreviewView: View {
 
     let result: GenerativePlaylistModel
-    @State var hasMissingSong: Bool = false
+    @State var provider: PlaylistProvider?
     @State var loading: Bool = false
     @State var musicAuthorizationStatus: MusicAuthorization.Status = MusicAuthorization.Status.notDetermined
     @EnvironmentObject var viewModel: ViewModel
@@ -21,6 +21,7 @@ struct PlaylistPreviewView: View {
 
     fileprivate func continueToAppleMusic() {
         viewModel.stopPlaying()
+        provider = .apple
         switch musicAuthorizationStatus {
         case .authorized:
             Task {
@@ -34,6 +35,7 @@ struct PlaylistPreviewView: View {
 
     fileprivate func continueToSpotify() {
         viewModel.stopPlaying()
+        provider = .spotify
         if SpotifyManager.shared.isValidToken {
             Task {
                 await viewModel.searchAndGenerateList(provider: .spotify, result: result)
@@ -48,23 +50,29 @@ struct PlaylistPreviewView: View {
         ZStack {
             Color.background.ignoresSafeArea()
             VStack {
-                    VStack(alignment: .leading) {
-                        Spacer(minLength: 16)
-                        ForEach(result.playlist, id: \.song) { song in
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text(song.song)
-                                    .foregroundStyle(.white)
-                                    .font(.headline)
-                                    .frame(maxWidth: .greatestFiniteMagnitude, alignment: .leading)
-                                Text(song.artist)
+                VStack(alignment: .leading) {
+                    Spacer(minLength: 16)
+                    ForEach(result.playlist) { song in
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(song.song)
+                                .foregroundStyle(.white)
+                                .font(.headline)
+                                .frame(maxWidth: .greatestFiniteMagnitude, alignment: .leading)
+                            Text(song.artist)
+                                .foregroundStyle(.gray)
+                                .font(.caption2)
+                                .frame(maxWidth: .greatestFiniteMagnitude, alignment: .leading)
+                            if let album = song.album {
+                                Text(album)
                                     .foregroundStyle(.gray)
                                     .font(.caption2)
                                     .frame(maxWidth: .greatestFiniteMagnitude, alignment: .leading)
                             }
-                            .padding(.bottom, 8)
-                            .padding(.horizontal, 32)
                         }
+                        .padding(.bottom, 8)
+                        .padding(.horizontal, 32)
                     }
+                }
                 playlistActions()
             }
             if loading {
@@ -86,30 +94,46 @@ struct PlaylistPreviewView: View {
             Button {
                 continueToAppleMusic()
             } label: {
-                (Text("Generate a ") + Text(Image(systemName: "applelogo")) + Text(" Music").font(.system(size: 20, weight: .bold)) + Text(" playlist"))
-                    .foregroundStyle(.white)
-                    .font(.system(size: 20))
-                    .padding()
-                    .background {
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(Color.black)
-                            .frame(height: 48)
+                HStack {
+                    if viewModel.loading, provider == .apple {
+                        ProgressView()
+                            .tint(.white)
+                            .padding(.leading, 8)
                     }
+                    (Text("Generate a ") + Text(Image(systemName: "applelogo")) + Text(" Music").font(.system(size: 20, weight: .bold)) + Text(" playlist"))
+                        .foregroundStyle(.white)
+                        .font(.system(size: 20))
+                        .padding()
+                }
+                .background {
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(Color.black)
+                        .frame(height: 48)
+                }
             }
+            .disabled(viewModel.loading)
             if spotifyAvailable {
                 Button {
                     continueToSpotify()
                 } label: {
-                    (Text("Generate a ") + Text("Spotify").font(.system(size: 20, weight: .bold)) + Text(" playlist"))
-                        .foregroundStyle(.white)
-                        .font(.system(size: 20))
-                        .padding()
-                        .background {
-                            RoundedRectangle(cornerRadius: 8)
-                                .fill(Color.spotify)
-                                .frame(height: 48)
+                    HStack {
+                        if viewModel.loading , provider == .spotify {
+                            ProgressView()
+                                .tint(.white)
+                                .padding(.leading, 8)
                         }
+                        (Text("Generate a ") + Text("Spotify").font(.system(size: 20, weight: .bold)) + Text(" playlist"))
+                            .foregroundStyle(.white)
+                            .font(.system(size: 20))
+                            .padding()
+                    }
+                    .background {
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(Color.spotify)
+                            .frame(height: 48)
+                    }
                 }
+                .disabled(viewModel.loading)
             }
         }
     }

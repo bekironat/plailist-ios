@@ -58,6 +58,17 @@ struct SpotifyPlaylist: Decodable {
     let description: String
     let href: String
     let owner: SpotifyUser?
+    let externalUrls: SpotifyExternalUrl?
+
+    enum CodingKeys: String, CodingKey {
+        case name, description, id
+        case owner, href
+        case externalUrls = "external_urls"
+    }
+}
+
+struct SpotifyExternalUrl: Decodable {
+    let spotify: String?
 }
 
 struct SpotifyPlaylistSearchResponse: Decodable {
@@ -298,13 +309,13 @@ class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDel
                                   URLQueryItem(name: "type", value: "playlist"),
                                   URLQueryItem(name: "limit", value: "1"),
                                   URLQueryItem(name: "offset", value: "1")]
-        guard let searchUrl = components?.url else { throw SpotifySearchError.NoAccessToken }
+        guard let searchUrl = components?.url else { throw SpotifySearchError.NotValidSearchRequest }
         var searchRequest = URLRequest(url: searchUrl)
         searchRequest.httpMethod = "Get"
         searchRequest.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         do {
             let (data, response) = try await URLSession.shared.data(for: searchRequest)
-            debugPrint("Spotify json: \(String(data: data, encoding: .utf8))")
+            //debugPrint("Spotify json: \(String(data: data, encoding: .utf8))")
             guard let httpResponse = response as? HTTPURLResponse,
                 httpResponse.statusCode >= 200 && httpResponse.statusCode < 400
             else {
@@ -322,8 +333,10 @@ class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDel
     }
 
     func check(playlist: Playlist) async -> SpotifyPlaylist? {
-        guard let response = try? await queryPlaylists(playlist) else { return nil }
-        return response.playlists.items.first { $0.owner?.id == spotifyId }
+        let today = DateOperations.shared.todayString
+        let searchTerm = "\(playlist.title) (\(today))"
+        guard let response = try? await fetchUserPlaylists() else { return nil }
+        return response.first { $0.name == searchTerm }
     }
 
     func search(artist: String, song: String) async throws -> SpotifySearchResponse {
@@ -334,7 +347,7 @@ class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDel
                                   URLQueryItem(name: "limit", value: "1"),
                                   //URLQueryItem(name: "market", value: spotifyCountry),
                                   URLQueryItem(name: "offset", value: "1")]
-        guard let searchUrl = components?.url else { throw SpotifySearchError.NoAccessToken }
+        guard let searchUrl = components?.url else { throw SpotifySearchError.NotValidSearchRequest }
         var searchRequest = URLRequest(url: searchUrl)
         searchRequest.httpMethod = "Get"
         searchRequest.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
@@ -357,10 +370,35 @@ class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDel
         }
     }
 
+    func fetchUserPlaylists() async throws -> [SpotifyPlaylist] {
+        guard let token = accessToken else { throw SpotifySearchError.NoAccessToken }
+        var components = URLComponents(string: "https://api.spotify.com/v1/me/playlists")
+        components?.queryItems = [URLQueryItem(name: "limit", value: "50")]
+        guard let searchUrl = components?.url else { throw SpotifySearchError.NotValidSearchRequest }
+        var searchRequest = URLRequest(url: searchUrl)
+        searchRequest.httpMethod = "Get"
+        searchRequest.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        do {
+            let (data, response) = try await URLSession.shared.data(for: searchRequest)
+            guard let httpResponse = response as? HTTPURLResponse,
+                httpResponse.statusCode >= 200 && httpResponse.statusCode < 400
+            else {
+                throw SpotifySearchError.ResponseNotSuccess
+            }
+            let json = try JSONDecoder().decode(SpotifyPlaylistItems.self, from: data)
+            return json.items
+        } catch {
+            debugPrint(error.localizedDescription)
+            if error is DecodingError {
+                throw SpotifySearchError.ResponseNotValid
+            }
+            throw SpotifySearchError.RequestError
+        }
+    }
 
     func fetchUser() async throws -> SpotifyUser {
         guard let token = accessToken else { throw SpotifySearchError.NoAccessToken }
-        guard let searchUrl = URL(string: "https://api.spotify.com/v1/me") else { throw SpotifySearchError.NoAccessToken }
+        guard let searchUrl = URL(string: "https://api.spotify.com/v1/me") else { throw SpotifySearchError.NotValidSearchRequest }
         var searchRequest = URLRequest(url: searchUrl)
         searchRequest.httpMethod = "Get"
         searchRequest.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
@@ -387,7 +425,7 @@ class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDel
         let today = DateOperations.shared.todayString
         let searchTerm = "\(playlist.title) (\(today))"
         guard let token = accessToken else { throw SpotifySearchError.NoAccessToken }
-        guard let url = URL(string: "https://api.spotify.com/v1/users/\(spotifyId)/playlists") else { throw SpotifySearchError.NoAccessToken }
+        guard let url = URL(string: "https://api.spotify.com/v1/users/\(spotifyId)/playlists") else { throw SpotifySearchError.NotValidSearchRequest }
         var request = URLRequest(url: url)
         request.httpMethod = "Post"
         request.addValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
@@ -416,7 +454,7 @@ class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDel
 
     func fill(playlist: Playlist, id: String) async throws -> SpotifyPlaylistResult {
         guard let token = accessToken else { throw SpotifySearchError.NoAccessToken }
-        guard let url = URL(string: "https://api.spotify.com/v1/playlists/\(id)/tracks") else { throw SpotifySearchError.NoAccessToken }
+        guard let url = URL(string: "https://api.spotify.com/v1/playlists/\(id)/tracks") else { throw SpotifySearchError.NotValidSearchRequest }
         let uriList = playlist.songs.compactMap { $0.spotifySong?.uri }
         var request = URLRequest(url: url)
         request.httpMethod = "Post"
@@ -514,6 +552,9 @@ class SpotifyManager: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDel
             }
         } else {
             selected = currentSong
+            if let selected {
+                FirebaseAnalytics.sendPlaying(track: selected)
+            }
         }
 
     }

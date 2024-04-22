@@ -49,6 +49,7 @@
 		F0C713252BD2CC11008BE587 /* ChatContainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0C713242BD2CC11008BE587 /* ChatContainerView.swift */; };
 		F0CC4BA72BD2DC1600F98EAC /* ChatMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CC4BA62BD2DC1600F98EAC /* ChatMessage.swift */; };
 		F0CC4BC32BD3097A00F98EAC /* KeyboardResponder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CC4BC22BD3097A00F98EAC /* KeyboardResponder.swift */; };
+		F0CC4BC52BD6999300F98EAC /* FirebaseAnalytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CC4BC42BD6999300F98EAC /* FirebaseAnalytics.swift */; };
 		F0D0559E2B9A067400467BB4 /* SpotifyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0D0559D2B9A067400467BB4 /* SpotifyManager.swift */; };
 		F0D0559F2B9A0EA100467BB4 /* SpotifyiOS.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F0D0559A2B9A047E00467BB4 /* SpotifyiOS.xcframework */; };
 		F0D055A02B9A0EA100467BB4 /* SpotifyiOS.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = F0D0559A2B9A047E00467BB4 /* SpotifyiOS.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -107,6 +108,7 @@
 		F0C713242BD2CC11008BE587 /* ChatContainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatContainerView.swift; sourceTree = "<group>"; };
 		F0CC4BA62BD2DC1600F98EAC /* ChatMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatMessage.swift; sourceTree = "<group>"; };
 		F0CC4BC22BD3097A00F98EAC /* KeyboardResponder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardResponder.swift; sourceTree = "<group>"; };
+		F0CC4BC42BD6999300F98EAC /* FirebaseAnalytics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseAnalytics.swift; sourceTree = "<group>"; };
 		F0D0559A2B9A047E00467BB4 /* SpotifyiOS.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = SpotifyiOS.xcframework; sourceTree = "<group>"; };
 		F0D0559C2B9A054A00467BB4 /* Plailist-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Plailist-Bridging-Header.h"; sourceTree = "<group>"; };
 		F0D0559D2B9A067400467BB4 /* SpotifyManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifyManager.swift; sourceTree = "<group>"; };
@@ -195,6 +197,7 @@
 				F01037DA2BB3291E00DA86FA /* AppleMusicManager.swift */,
 				F0322BCD2B921A040050A114 /* Launch Screen.storyboard */,
 				F03CCB6F2BBC513D00346007 /* DateOperations.swift */,
+				F0CC4BC42BD6999300F98EAC /* FirebaseAnalytics.swift */,
 			);
 			path = PlaiList;
 			sourceTree = "<group>";
@@ -363,6 +366,7 @@
 				F0834A632BA0B01700BAD6CC /* AlertMessage.swift in Sources */,
 				F0D816672BAC8C70001648FE /* OnboardingView.swift in Sources */,
 				F0C713252BD2CC11008BE587 /* ChatContainerView.swift in Sources */,
+				F0CC4BC52BD6999300F98EAC /* FirebaseAnalytics.swift in Sources */,
 				F0829B0B2B87DBA9001956B2 /* NavigationRouter.swift in Sources */,
 				F01037DB2BB3291E00DA86FA /* AppleMusicManager.swift in Sources */,
 				F0829B132B88C39B001956B2 /* PlayerView.swift in Sources */,
@@ -550,7 +554,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = PlaiList/PlaiList.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				DEVELOPMENT_ASSET_PATHS = "\"PlaiList/Preview Content\"";
 				DEVELOPMENT_TEAM = V66D58V2S8;
 				ENABLE_PREVIEWS = YES;
@@ -586,7 +590,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = PlaiList/PlaiList.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				DEVELOPMENT_ASSET_PATHS = "\"PlaiList/Preview Content\"";
 				DEVELOPMENT_TEAM = V66D58V2S8;
 				ENABLE_PREVIEWS = YES;

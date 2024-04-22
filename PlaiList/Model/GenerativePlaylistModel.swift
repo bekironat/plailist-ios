@@ -17,19 +17,18 @@ struct GenerativePlaylistModel: Codable, Hashable {
     var prompt: String?
 }
 
-struct PlaylistItem: Codable, Hashable {
+struct PlaylistItem: Codable, Hashable, Identifiable {
 
     static func == (lhs: PlaylistItem, rhs: PlaylistItem) -> Bool {
         lhs.id == lhs.id
     }
-    let id: UUID = UUID()
+    
+    var id: String {
+        "\(artist) - \(song) - \(album ?? "")"
+    }
+    
+    //let id: UUID = UUID()
     let artist: String
     let song: String
-    let genre: String?
-    let year: Int?
-    let rhythm: String?
-    let vocals: String?
-    let topics: [String]?
-    let themes: [String]?
-    let symbols: [String]?
+    let album: String?
 }

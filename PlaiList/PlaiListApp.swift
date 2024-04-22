@@ -86,8 +86,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         NotificationCenter.default.post(name: SceneDelegate.AppStateNotification, object: "background")
     }
     func sceneWillResignActive(_ scene: UIScene) {
-        if SpotifyManager.shared.appRemote.isConnected {
+       /* if SpotifyManager.shared.appRemote.isConnected {
             SpotifyManager.shared.pause()
         }
+        */
     }
 }

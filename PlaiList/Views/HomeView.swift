@@ -41,9 +41,16 @@ struct HomeView: View {
             Button(action: {
                 requestPlaylist()
             }, label: {
-                Image(systemName: "paperplane.fill")
-                    .tint(.white)
-                    .frame(width: 30, height: 30)
+                ZStack {
+                    Image(systemName: "paperplane.fill")
+                        .tint(.white)
+                        .frame(width: 30, height: 30)
+                    if viewModel.loading {
+                        ProgressView()
+                            .tint(.white)
+                            .padding(4)
+                    }
+                }
             })
             .padding(4)
             .disabled(viewModel.loading)
@@ -72,11 +79,11 @@ struct HomeView: View {
                 }
             case .text:
                 ChatContainerView(direction: message.origin == .system ? .left : .right) {
-                    Text(message.text)
-                        .font(.system(size: 13,weight: .semibold))
-                        .foregroundStyle(.white)
-                        .padding()
-                        .tag(message.id)
+                        Text(message.text)
+                            .font(.system(size: 13,weight: .semibold))
+                            .foregroundStyle(.white)
+                            .padding()
+                            .tag(message.id)
                 }
             case .result:
                 if let playlist = message.result {
@@ -137,9 +144,6 @@ struct HomeView: View {
                 }
                 chatPrompt()
             }
-            if viewModel.loading {
-                LoadingView()
-            }
         }
         .onAppear(perform: {
             viewModel.stopPlaying()
@@ -177,6 +181,7 @@ struct HomeView: View {
                 let results = try await gemini.generateContent(text: promptText)
                 viewModel.generativeResult = results
                 chat.append(ChatMessage(origin: .system, type: .result, result: results))
+                FirebaseAnalytics.sendGenerative(result: results)
                 viewModel.loading = false
             } catch {
                 viewModel.loading = false
@@ -203,6 +208,7 @@ struct HomeView: View {
                         errorText = "AI Service stopped for safety reasons.".localized
                     }
                 }
+                FirebaseAnalytics.sendError(text: errorText, for: promptText)
                 chat.append(ChatMessage(origin: .system, type: .error, text: errorText))
                 print(error)
             }

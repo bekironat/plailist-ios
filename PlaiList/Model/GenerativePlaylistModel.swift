@@ -25,7 +25,7 @@ struct PlaylistItem: Codable, Hashable {
     let id: UUID = UUID()
     let artist: String
     let song: String
-    //let genre: String?
+    let genre: String?
     let year: Int?
     let rhythm: String?
     let vocals: String?

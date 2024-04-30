@@ -12,6 +12,7 @@ import Combine
 
 struct PlayerView: View {
 
+    @Environment(\.openURL) var openUrl
     @EnvironmentObject var viewModel: ViewModel
     @State private var isPlaying: Bool = false
 
@@ -59,13 +60,24 @@ struct PlayerView: View {
         viewModel.playlist?.songs ?? []
     }
 
+    @ViewBuilder var artwork: some View {
+        if viewModel.playlist?.provider != .spotify {
+            AppImageView(imageUrl: imageUrl)
+                .scaledToFit()
+                .clipped()
+                .frame(width: 256, height: 256)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+        } else {
+            AppImageView(imageUrl: imageUrl)
+                .scaledToFit()
+                .clipped()
+                .frame(width: 256, height: 256)
+        }
+    }
+
     var body: some View {
             VStack(alignment: .center, spacing: 16) {
-                AppImageView(imageUrl: imageUrl)
-                    .scaledToFit()
-                    .clipped()
-                    .frame(width: 256, height: 256)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                artwork
                     .padding(.top, 32)
 
                 Text(artist)
@@ -122,7 +134,31 @@ struct PlayerView: View {
                 .padding(.horizontal, 40)
                 .padding(.top, 1)
                 .tint(.white)
-                
+
+                if viewModel.playlist?.provider == .spotify {
+                    Button {
+                        openOnSpotify()
+                    } label: {
+                        HStack(spacing: 8) {
+                            Spacer()
+                            Text("Play on")
+                                .foregroundStyle(.white)
+                                .font(.system(size: 20, weight: .bold))
+                            Image("SpotifyLogo")
+                                .resizable()
+                                .frame(width: 116 ,height: 34)
+                            Spacer()
+                        }
+                        .background {
+                            RoundedRectangle(cornerRadius: 8)
+                                .fill(Color.black)
+                                .frame(height: 48)
+                        }
+                        .padding()
+                    }
+                    .padding(.bottom, 0)
+                }
+
                 ScrollView {
                     VStack {
                         ForEach(songs, id: \.item.id) { song in
@@ -177,6 +213,11 @@ struct PlayerView: View {
                 spotifyObserver?.cancel()
                 spotifyObserver = nil
             }
+    }
+
+    private func openOnSpotify() {
+        guard let uri = viewModel.selected?.spotifySong?.uri, let spotifyUrl = URL(string: uri) else { return }
+        openUrl(spotifyUrl)
     }
 
     private func loadTracks() {
@@ -288,7 +329,6 @@ struct PlayerSongView: View {
                 .scaledToFit()
                 .clipped()
                 .frame(width: 64, height: 64)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
             VStack(alignment: .leading, spacing: 4) {
                 Text(listing.item.song)
                     .font(.callout)
@@ -300,7 +340,6 @@ struct PlayerSongView: View {
             }
             Spacer()
             actionImage
-
         }
     }
 }

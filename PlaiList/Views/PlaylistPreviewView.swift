@@ -90,7 +90,7 @@ struct PlaylistPreviewView: View {
     }
 
     @ViewBuilder func playlistActions() -> some View {
-        VStack {
+        VStack(spacing: 0) {
             Button {
                 continueToAppleMusic()
             } label: {
@@ -100,18 +100,30 @@ struct PlaylistPreviewView: View {
                             .tint(.white)
                             .padding(.leading, 8)
                     }
-                    (Text("Generate a ") + Text(Image(systemName: "applelogo")) + Text(" Music").font(.system(size: 20, weight: .bold)) + Text(" playlist"))
-                        .foregroundStyle(.white)
-                        .font(.system(size: 20))
-                        .padding()
+                    HStack(spacing: 8) {
+                        Spacer()
+                        (Text(Image(systemName: "applelogo")).font(.system(size: 28, weight: .bold)) + Text(" Music").font(.system(size: 22, weight: .bold)))
+                            .foregroundStyle(.white)
+                            .frame(width: 96, height: 34)
+                        Text("playlist")
+                            .foregroundStyle(.white)
+                            .font(.system(size: 18))
+                        Spacer()
+                    }
+                    .padding()
                 }
                 .background {
                     RoundedRectangle(cornerRadius: 8)
                         .fill(Color.black)
                         .frame(height: 48)
                 }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 0)
             }
             .disabled(viewModel.loading)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 0)
+
             if spotifyAvailable {
                 Button {
                     continueToSpotify()
@@ -122,20 +134,32 @@ struct PlaylistPreviewView: View {
                                 .tint(.white)
                                 .padding(.leading, 8)
                         }
-                        (Text("Generate a ") + Text("Spotify").font(.system(size: 20, weight: .bold)) + Text(" playlist"))
-                            .foregroundStyle(.white)
-                            .font(.system(size: 20))
-                            .padding()
+                        HStack(spacing: 8) {
+                            Spacer()
+                            Image("SpotifyLogo")
+                                .resizable()
+                                .frame(width: 116, height: 34)
+                            Text("playlist")
+                                .foregroundStyle(.white)
+                                .font(.system(size: 18))
+                            Spacer()
+                        }
+                        .padding()
                     }
                     .background {
                         RoundedRectangle(cornerRadius: 8)
-                            .fill(Color.spotify)
+                            .fill(Color.black)
                             .frame(height: 48)
                     }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 0)
                 }
                 .disabled(viewModel.loading)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 0)
             }
         }
+        .padding(.bottom, 16)
     }
 
     private func previewTitle(item: PlaylistItem) -> String {
@@ -145,7 +169,9 @@ struct PlaylistPreviewView: View {
 
 #Preview {
     NavigationStack {
-        PlaylistPreviewView(result: PreviewData.result, showPlaylist: .constant(false))
-            .environmentObject(ViewModel())
+        ScrollView {
+            PlaylistPreviewView(result: PreviewData.result, showPlaylist: .constant(false))
+                .environmentObject(ViewModel())
+        }
     }
 }

@@ -40,8 +40,8 @@ struct ContentView: View {
                 }
                 if viewModel.showMiniPlayer {
                     miniPlayer
-                        .padding(.top, 16)
                         .frame(height: 48)
+                        .padding(.vertical, 16)
                 }
             }
             .environmentObject(viewModel)
@@ -56,7 +56,7 @@ struct ContentView: View {
                 }
             })
             .onAppear {
-                showOnboarding = false
+                showOnboarding = !UserDefaults.standard.bool(forKey: "DidShowOnboarding")
                 viewModel.showMiniPlayer = false
             }
     }

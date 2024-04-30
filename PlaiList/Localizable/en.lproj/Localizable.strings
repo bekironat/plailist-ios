@@ -18,7 +18,16 @@
 "Found the perfect song? Save it straight to your Spotify or Apple Music library! Never lose track of your musical gems again." = "Found the perfect song? Save it straight to your Spotify or Apple Music library! Never lose track of your musical gems again.";
 "Songs in Apple Music" = "Songs in Apple Music";
 "Songs in Spotify" = "Songs in Spotify";
-"Start Listening in " = "Start Listening in ";
+"Start Listening with " = "Start Listening with ";
+"Enable push notifications to get alerts about new playlists and music recommendations tailored just for you." = "Enable push notifications to get alerts about new playlists and music recommendations tailored just for you.";
+"Stay Tuned for Fresh Beats!" = "Stay Tuned for Fresh Beats!";
 "Next" = "Next";
 "Skip" = "Skip";
 "OK" = "OK";
+"Done" = "Done";
+"Your playlist has been saved" = "Your playlist has been saved";
+"Playlist already exists" = "Playlist already exists";
+"Success" = "Success";
+"Error" = "Error";
+"Share the playlist" = "Share the playlist";
+"Save the playlist" = "Save the playlist";

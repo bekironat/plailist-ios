@@ -44,14 +44,14 @@ struct PlaylistView: View {
             if await !AppleMusicManager.shared.check(playlist: list) {
                 do {
                     if let _ = try await AppleMusicManager.shared.save(playlist: list) {
-                        alertMessage = AlertMessage(name: "Success", message: "Your playlist has been saved")
+                        alertMessage = AlertMessage(name: "Success".localized, message: "Your playlist has been saved".localized)
                     }
                 }
                 catch {
-                    alertMessage = AlertMessage(name: "Error", message:error.localizedDescription)
+                    alertMessage = AlertMessage(name: "Error".localized, message:error.localizedDescription)
                 }
             } else {
-                alertMessage = AlertMessage(name: "Error",message: "Playlist already exists")
+                alertMessage = AlertMessage(name: "Error".localized,message: "Playlist already exists".localized)
             }
         }
     }
@@ -67,7 +67,7 @@ struct PlaylistView: View {
                     }
                 }
                 catch {
-                    alertMessage = AlertMessage(name: "Error", message:error.localizedDescription)
+                    alertMessage = AlertMessage(name: "Error".localized, message:error.localizedDescription)
                 }
             }
         }
@@ -81,12 +81,12 @@ struct PlaylistView: View {
                 if  spotifyList == nil {
                     let createdList = try await SpotifyManager.shared.create(playlist: list)
                     let _ = try await SpotifyManager.shared.fill(playlist: list, id: createdList.id)
-                    alertMessage = AlertMessage(name: "Success", message: "Your playlist has been saved")
+                    alertMessage = AlertMessage(name: "Success".localized, message: "Your playlist has been saved".localized)
                 } else {
-                    alertMessage = AlertMessage(name: "Error",message: "Playlist already exists")
+                    alertMessage = AlertMessage(name: "Error".localized,message: "Playlist already exists".localized)
                 }
             } catch {
-                    alertMessage = AlertMessage(name: "Error", message:error.localizedDescription)
+                    alertMessage = AlertMessage(name: "Error".localized, message:error.localizedDescription)
             }
         }
     }
@@ -105,7 +105,7 @@ struct PlaylistView: View {
                     }
                 }
             } catch {
-                alertMessage = AlertMessage(name: "Error", message:error.localizedDescription)
+                alertMessage = AlertMessage(name: "Error".localized, message:error.localizedDescription)
             }
         }
     }
@@ -128,26 +128,32 @@ struct PlaylistView: View {
                         .padding(.horizontal, 32)
                     }
                 }
-                HStack {
+                HStack(alignment: .center) {
                     Spacer()
                     Button {
                         startPlaying()
                     } label: {
-                        let text = if list.provider == .apple {
-                            (Text("Start Listening in ".localized) +  Text(Image(systemName: "applelogo")) + Text(" Music"))
-                        } else {
-                            Text("Start Listening in ".localized) + Text(" Spotify").font(.system(size: 20,weight: .bold))
-                        }
-                        text
+                        Text("Start Listening with ".localized)
                             .foregroundStyle(.white)
-                            .padding()
-                    }
-                    .background {
-                        RoundedRectangle(cornerRadius: 20)
-                            .fill(list.provider == .apple ? Color.black : Color.spotify)
+                            .font(.system(size: 16))
+                        if list.provider == .apple {
+                            (Text(Image(systemName: "applelogo")).font(.system(size: 28, weight: .bold)) + Text(" Music").font(.system(size: 22, weight: .bold)))
+                                .foregroundStyle(.white)
+                                .frame(width: 96, height: 32)
+                        } else {
+                            Image("SpotifyLogo")
+                                .resizable()
+                                .frame(width: 116 ,height: 34)
+                        }
                     }
                     Spacer()
                 }
+                .background {
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(Color.black)
+                        .frame(height: 48)
+                }
+                .padding()
             }
             .padding(.bottom, 16)
         }
@@ -168,16 +174,16 @@ struct PlaylistView: View {
                         } else {
                             saveSpotify()
                         }
-                    }, label: {Label("Save the playlist", systemImage: "arrow.down.app.fill")})
+                    }, label: {Label("Save the playlist".localized, systemImage: "arrow.down.app.fill")})
                     Button(action: {
                         if list.provider == .apple {
                             shareAppleMusic()
                         } else {
                             shareSpotify()
                         }
-                    }, label: {Label("Share the playlist", systemImage: "square.and.arrow.up")})
+                    }, label: {Label("Share the playlist".localized, systemImage: "square.and.arrow.up")})
                 } label: {
-                    Image(systemName: "ellipsis.circle.fill")
+                    Image(systemName: "ellipsis.circle.fill".localized)
                 }
             }
         }

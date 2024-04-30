@@ -19,6 +19,7 @@ struct ReverseLabelStyle: LabelStyle {
 enum TabScreen: Int, CaseIterable {
     case screen1 = 1
     case screen2, screen3, screen4
+    case screen5
 
     var image: String {
         "Screen \(rawValue)"
@@ -34,6 +35,8 @@ enum TabScreen: Int, CaseIterable {
             return "Seamless Music Experience"
         case .screen4:
            return "Save Your Favorites"
+        case .screen5:
+            return "Stay Tuned for Fresh Beats!"
         }
 
     }
@@ -48,6 +51,8 @@ enum TabScreen: Int, CaseIterable {
             return "Love the playlist? Play it directly on Spotify or Apple Music! We seamlessly convert your Gemini-generated playlist to your preferred platform."
         case .screen4:
            return "Found the perfect song? Save it straight to your Spotify or Apple Music library! Never lose track of your musical gems again."
+        case .screen5:
+            return "Enable push notifications to get alerts about new playlists and music recommendations tailored just for you."
         }
     }
 }
@@ -56,7 +61,12 @@ struct OnboardingView: View {
     @Binding var show: Bool
     @State private var selectedTab: TabScreen = .screen1
     @State private var index = 0
+    @State private var requestedNotificationPermission = false
     private let screens: [TabScreen] = TabScreen.allCases
+
+    var isLastScreen: Bool {
+        index == 4
+    }
 
     var body: some View {
         GeometryReader { proxy in
@@ -88,7 +98,7 @@ struct OnboardingView: View {
                         Button {
                             gotoHome()
                         } label: {
-                            Text("Skip".localized)
+                            Text(isLastScreen ? "Done".localized : "Skip".localized)
                                 .foregroundStyle(.white)
                                 .font(.callout)
                                 .fontWeight(.semibold)
@@ -98,7 +108,7 @@ struct OnboardingView: View {
                         .padding(.vertical, 8)
                         .padding(.horizontal, 0)
                         Spacer()
-                        if selectedTab != .screen4 {
+                        if selectedTab != .screen5 {
                             Button {
                                 if index == screens.endIndex {
                                     gotoHome()
@@ -130,7 +140,23 @@ struct OnboardingView: View {
     }
 
     func gotoHome() {
-        show = false
+        if requestedNotificationPermission {
+            UserDefaults.standard.set(true,forKey: "DidShowOnboarding")
+            UserDefaults.standard.synchronize()
+            show = false
+        } else {
+            Task {
+                let authOptions: UNAuthorizationOptions = [.alert, .badge, .sound]
+                do {
+                    let _ = try await UNUserNotificationCenter.current().requestAuthorization(options: authOptions)
+                } catch {
+                    print(error)
+                }
+                UserDefaults.standard.set(true,forKey: "DidShowOnboarding")
+                UserDefaults.standard.synchronize()
+                self.show = false
+            }
+        }
     }
 }
 

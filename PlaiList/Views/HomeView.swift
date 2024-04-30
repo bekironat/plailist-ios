@@ -7,6 +7,7 @@
 
 import SwiftUI
 import GoogleGenerativeAI
+import AppTrackingTransparency
 
 struct HomeView: View {
     @State var promptText: String = ""
@@ -18,7 +19,6 @@ struct HomeView: View {
     @FocusState var isFocused: Bool
     @State var alertMessage: AlertMessage?
 
-    @ObservedObject private var keyboard = KeyboardResponder()
     @State var chat: [ChatMessage] = []
 
     fileprivate func chatPrompt() -> some View {
@@ -137,6 +137,7 @@ struct HomeView: View {
                         }
                         .padding(.horizontal, 16)
                     }
+                    .scrollDismissesKeyboard(.immediately)
                     .onChange(of: chat.last) { message in
                         guard let message else { return }
                         proxy.scrollTo(message.id)
@@ -147,6 +148,24 @@ struct HomeView: View {
         }
         .onAppear(perform: {
             viewModel.stopPlaying()
+            Task {
+                let status = ATTrackingManager.trackingAuthorizationStatus
+                if status == .notDetermined {
+                    let _ = await ATTrackingManager.requestTrackingAuthorization()
+                }
+            }
+            Task {
+                let center = UNUserNotificationCenter.current()
+                let status = await center.notificationSettings().authorizationStatus
+                if ATTrackingManager.trackingAuthorizationStatus != .notDetermined && status == .notDetermined {
+                    let authOptions: UNAuthorizationOptions = [.alert, .badge, .sound]
+                    do {
+                        let _ = try await center.requestAuthorization(options: authOptions)
+                    } catch {
+                        print(error)
+                    }
+                }
+            }
         })
         .navigationDestination(isPresented: $showList) {
             if let model = viewModel.playlist {

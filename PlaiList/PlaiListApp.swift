@@ -7,6 +7,7 @@
 
 import SwiftUI
 import FirebaseCore
+import FirebaseMessaging
 
 @main
 struct PlaiListApp: App {
@@ -42,9 +43,14 @@ struct PlaiListApp: App {
 
 class AppDelegate: NSObject, UIApplicationDelegate {
 
+    let gcmMessageIDKey = "gcm.message_id"
+
   func application(_ application: UIApplication,
                    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
       FirebaseApp.configure()
+      Messaging.messaging().delegate = self
+      UNUserNotificationCenter.current().delegate = self
+      application.registerForRemoteNotifications()
     return true
   }
 
@@ -53,6 +59,38 @@ class AppDelegate: NSObject, UIApplicationDelegate {
       let sceneConfig = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
       sceneConfig.delegateClass = SceneDelegate.self
       return sceneConfig
+    }
+}
+
+extension AppDelegate: MessagingDelegate, UNUserNotificationCenterDelegate {
+    func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
+      print("Firebase registration token: \(String(describing: fcmToken))")
+
+      let dataDict: [String: String] = ["token": fcmToken ?? ""]
+      NotificationCenter.default.post(
+        name: Notification.Name("FCMToken"),
+        object: nil,
+        userInfo: dataDict
+      )
+    }
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                willPresent notification: UNNotification) async
+      -> UNNotificationPresentationOptions {
+          let userInfo = notification.request.content.userInfo
+          if let messageID = userInfo[gcmMessageIDKey] {
+              print("Message ID: \(messageID)")
+          }
+          print(userInfo)
+          return [[.badge, .sound, .list]]
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                didReceive response: UNNotificationResponse) async {
+      let userInfo = response.notification.request.content.userInfo
+      if let messageID = userInfo[gcmMessageIDKey] {
+        print("Message ID: \(messageID)")
+      }
+      print(userInfo)
     }
 }
 
@@ -85,10 +123,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func sceneDidEnterBackground(_ scene: UIScene) {
         NotificationCenter.default.post(name: SceneDelegate.AppStateNotification, object: "background")
     }
-    func sceneWillResignActive(_ scene: UIScene) {
-       /* if SpotifyManager.shared.appRemote.isConnected {
-            SpotifyManager.shared.pause()
-        }
-        */
-    }
+    func sceneWillResignActive(_ scene: UIScene) {}
 }
+
+

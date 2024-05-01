@@ -60,6 +60,35 @@ class AppDelegate: NSObject, UIApplicationDelegate {
       sceneConfig.delegateClass = SceneDelegate.self
       return sceneConfig
     }
+
+    func application(_ application: UIApplication,
+                       didReceiveRemoteNotification userInfo: [AnyHashable: Any]) {
+        if let messageID = userInfo[gcmMessageIDKey] {
+          print("Message ID: \(messageID)")
+        }
+
+        print(userInfo)
+      }
+
+      func application(_ application: UIApplication,
+                       didReceiveRemoteNotification userInfo: [AnyHashable: Any]) async
+        -> UIBackgroundFetchResult {
+        if let messageID = userInfo[gcmMessageIDKey] {
+          print("Message ID: \(messageID)")
+        }
+        print(userInfo)
+        return UIBackgroundFetchResult.newData
+      }
+
+      func application(_ application: UIApplication,
+                       didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        print("Unable to register for remote notifications: \(error.localizedDescription)")
+      }
+
+      func application(_ application: UIApplication,
+                       didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        print("APNs token retrieved: \(deviceToken)")
+      }
 }
 
 extension AppDelegate: MessagingDelegate, UNUserNotificationCenterDelegate {

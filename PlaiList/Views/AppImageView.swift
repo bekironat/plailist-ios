@@ -14,6 +14,9 @@ struct AppImageView: View {
     var resizeMode: ContentMode = .fit
 
         var body: some View {
+            //Image("albumCover")
+            //    .resizable()
+            //    .aspectRatio(contentMode: .fit)
             LazyImage(url: imageUrl) { state in
                 if let image = state.image {
                     image

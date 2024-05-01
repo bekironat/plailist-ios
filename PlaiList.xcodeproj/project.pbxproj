@@ -53,6 +53,8 @@
 		F0D0559E2B9A067400467BB4 /* SpotifyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0D0559D2B9A067400467BB4 /* SpotifyManager.swift */; };
 		F0D0559F2B9A0EA100467BB4 /* SpotifyiOS.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F0D0559A2B9A047E00467BB4 /* SpotifyiOS.xcframework */; };
 		F0D055A02B9A0EA100467BB4 /* SpotifyiOS.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = F0D0559A2B9A047E00467BB4 /* SpotifyiOS.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		F0D4F1742BE2101300BFECAE /* AdSupport.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F0D4F1732BE2101300BFECAE /* AdSupport.framework */; };
+		F0D4F1762BE2102200BFECAE /* AppTrackingTransparency.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F0D4F1752BE2102200BFECAE /* AppTrackingTransparency.framework */; };
 		F0D816672BAC8C70001648FE /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0D816662BAC8C70001648FE /* OnboardingView.swift */; };
 		F0D816692BAD6F7E001648FE /* OnboardingScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0D816682BAD6F7E001648FE /* OnboardingScreenView.swift */; };
 		F0FF67472B8CCECC00AE0E3C /* PlaylistView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0FF67462B8CCECC00AE0E3C /* PlaylistView.swift */; };
@@ -112,6 +114,8 @@
 		F0D0559A2B9A047E00467BB4 /* SpotifyiOS.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = SpotifyiOS.xcframework; sourceTree = "<group>"; };
 		F0D0559C2B9A054A00467BB4 /* Plailist-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Plailist-Bridging-Header.h"; sourceTree = "<group>"; };
 		F0D0559D2B9A067400467BB4 /* SpotifyManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifyManager.swift; sourceTree = "<group>"; };
+		F0D4F1732BE2101300BFECAE /* AdSupport.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AdSupport.framework; path = System/Library/Frameworks/AdSupport.framework; sourceTree = SDKROOT; };
+		F0D4F1752BE2102200BFECAE /* AppTrackingTransparency.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppTrackingTransparency.framework; path = System/Library/Frameworks/AppTrackingTransparency.framework; sourceTree = SDKROOT; };
 		F0D816662BAC8C70001648FE /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		F0D816682BAD6F7E001648FE /* OnboardingScreenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingScreenView.swift; sourceTree = "<group>"; };
 		F0FF67462B8CCECC00AE0E3C /* PlaylistView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistView.swift; sourceTree = "<group>"; };
@@ -125,6 +129,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				F0829AF92B879633001956B2 /* FirebaseRemoteConfig in Frameworks */,
+				F0D4F1762BE2102200BFECAE /* AppTrackingTransparency.framework in Frameworks */,
+				F0D4F1742BE2101300BFECAE /* AdSupport.framework in Frameworks */,
 				F0FF67502B8F4B9700AE0E3C /* NukeUI in Frameworks */,
 				F0829AF72B879633001956B2 /* FirebaseMessaging in Frameworks */,
 				F0829B002B87C0BB001956B2 /* GoogleGenerativeAI in Frameworks */,
@@ -163,6 +169,7 @@
 				F0D0559C2B9A054A00467BB4 /* Plailist-Bridging-Header.h */,
 				F077F2BC2B7E53F1001099AC /* PlaiList */,
 				F077F2BB2B7E53F1001099AC /* Products */,
+				F0D4F1722BE2101300BFECAE /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -245,6 +252,15 @@
 				F0CC4BA62BD2DC1600F98EAC /* ChatMessage.swift */,
 			);
 			path = Model;
+			sourceTree = "<group>";
+		};
+		F0D4F1722BE2101300BFECAE /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				F0D4F1752BE2102200BFECAE /* AppTrackingTransparency.framework */,
+				F0D4F1732BE2101300BFECAE /* AdSupport.framework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 		F0D816652BAC8C4E001648FE /* OnBoarding */ = {
@@ -556,12 +572,13 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = PlaiList/PlaiList.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				DEVELOPMENT_ASSET_PATHS = "\"PlaiList/Preview Content\"";
 				DEVELOPMENT_TEAM = V66D58V2S8;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = PlaiList/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
 				INFOPLIST_KEY_NSAppleMusicUsageDescription = "We need to access Apple Music for searching and playing generated content.";
 				INFOPLIST_KEY_NSUserTrackingUsageDescription = "PLAIList uses analytics data to find bugs and useful features";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -593,12 +610,13 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = PlaiList/PlaiList.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				DEVELOPMENT_ASSET_PATHS = "\"PlaiList/Preview Content\"";
 				DEVELOPMENT_TEAM = V66D58V2S8;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = PlaiList/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
 				INFOPLIST_KEY_NSAppleMusicUsageDescription = "We need to access Apple Music for searching and playing generated content.";
 				INFOPLIST_KEY_NSUserTrackingUsageDescription = "PLAIList uses analytics data to find bugs and useful features";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

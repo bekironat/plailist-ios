@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import AppTrackingTransparency
 
 struct ContentView: View {
     @State var path = NavigationPath()
@@ -58,7 +59,15 @@ struct ContentView: View {
             .onAppear {
                 showOnboarding = !UserDefaults.standard.bool(forKey: "DidShowOnboarding")
                 viewModel.showMiniPlayer = false
+                requestTrackingPermission()
             }
+    }
+    @MainActor
+    func requestTrackingPermission() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0, execute: {
+                  ATTrackingManager.requestTrackingAuthorization(completionHandler: { status in
+              })
+        })
     }
 }
 

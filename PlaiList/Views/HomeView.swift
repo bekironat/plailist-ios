@@ -149,12 +149,6 @@ struct HomeView: View {
         .onAppear(perform: {
             viewModel.stopPlaying()
             Task {
-                let status = ATTrackingManager.trackingAuthorizationStatus
-                if status == .notDetermined {
-                    let _ = await ATTrackingManager.requestTrackingAuthorization()
-                }
-            }
-            Task {
                 let center = UNUserNotificationCenter.current()
                 let status = await center.notificationSettings().authorizationStatus
                 if ATTrackingManager.trackingAuthorizationStatus != .notDetermined && status == .notDetermined {

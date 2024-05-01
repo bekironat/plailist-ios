@@ -232,6 +232,9 @@ struct SongView: View {
 
     var body: some View {
         HStack {
+            /*Image("albumCover")
+                .resizable()
+                .aspectRatio(contentMode: .fit) */
             LazyImage(url: imageUrl)
                 .background(Color.promptBackground)
                 .scaledToFit()

@@ -31,6 +31,20 @@ struct PlaylistView: View {
     @State var alertMessage: AlertMessage?
     @State var shareUrl:SharableUrl?
 
+    @State private var musicSubscription: MusicSubscription?
+    @State private var isShowingSubscriptionOffer = false
+    @State private var subscriptionOfferOptions: MusicSubscriptionOffer.Options = .default
+
+    private var hasAppleMusicSubscription: Bool {
+        let canPlayAppleMusic = musicSubscription?.canPlayCatalogContent ?? false
+        return canPlayAppleMusic
+    }
+
+    private var canBecomeAppleMusicSubscriber: Bool {
+        let canBecomeSubscriber = musicSubscription?.canBecomeSubscriber ?? false
+        return canBecomeSubscriber
+    }
+
     var foundSongs: [PlaylistSong] {
         if  list.provider == .apple {
             return list.songs.filter { $0.musicSong != nil }
@@ -95,7 +109,7 @@ struct PlaylistView: View {
         return Task {
             do {
                 let response = await SpotifyManager.shared.check(playlist: list)
-                if let href = response?.externalUrls?.spotify,  let url = URL(string: href) {
+                if let href = response?.externalUrls?.spotify, let url = URL(string: href) {
                     shareUrl = SharableUrl(url: url)
                 } else {
                     let playlist = try await SpotifyManager.shared.create(playlist: list)
@@ -121,7 +135,8 @@ struct PlaylistView: View {
                             Button {
                                 Task {
                                     await MainActor.run {
-                                        viewModel.selected(song: theSong, from: list)
+                                        startPlaying(song: theSong)
+
                                     }
                                 }
                             } label: {
@@ -135,7 +150,7 @@ struct PlaylistView: View {
                 HStack(alignment: .center) {
                     Spacer()
                     Button {
-                        startPlaying()
+                        startPlaying(song: foundSongs.first)
                     } label: {
                         Text("Start Listening with ".localized)
                             .foregroundStyle(.white)
@@ -191,12 +206,24 @@ struct PlaylistView: View {
                 }
             }
         }
+        .task {
+            for await subscription in MusicSubscription.subscriptionUpdates {
+                musicSubscription = subscription
+            }
+        }
+        .musicSubscriptionOffer(isPresented: $isShowingSubscriptionOffer, options: subscriptionOfferOptions)
     }
 
-    private func startPlaying() {
-        viewModel.selected(song: foundSongs.first, from: list)
+    private func startPlaying(song: PlaylistSong?) {
+        if !hasAppleMusicSubscription && viewModel.playlist?.provider == .apple {
+            guard let id = song?.musicSong?.id else { return }
+            subscriptionOfferOptions.messageIdentifier = .playMusic
+            subscriptionOfferOptions.itemID = id
+            isShowingSubscriptionOffer = true
+        } else {
+            viewModel.selected(song: song, from: list)
+        }
     }
-
 }
 
 #Preview {

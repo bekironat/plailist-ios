@@ -119,7 +119,11 @@ struct PlaylistView: View {
                         Spacer(minLength: 16)
                         ForEach(foundSongs, id: \.item.id) { theSong in
                             Button {
-                                viewModel.selected(song: theSong, from: list)
+                                Task {
+                                    await MainActor.run {
+                                        viewModel.selected(song: theSong, from: list)
+                                    }
+                                }
                             } label: {
                                 SongView(listing: theSong, provider: list.provider)
                             }
@@ -170,16 +174,16 @@ struct PlaylistView: View {
                 Menu {
                     Button(action: {
                         if list.provider == .apple {
-                            saveAppleMusic()
+                            let _ = saveAppleMusic()
                         } else {
-                            saveSpotify()
+                            let _ = saveSpotify()
                         }
                     }, label: {Label("Save the playlist".localized, systemImage: "arrow.down.app.fill")})
                     Button(action: {
                         if list.provider == .apple {
-                            shareAppleMusic()
+                            let _ = shareAppleMusic()
                         } else {
-                            shareSpotify()
+                            let _ = shareSpotify()
                         }
                     }, label: {Label("Share the playlist".localized, systemImage: "square.and.arrow.up")})
                 } label: {

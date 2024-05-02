@@ -222,12 +222,14 @@ struct PlayerView: View {
 
     private func loadTracks() {
         guard let playlist = viewModel.playlist, let selected = viewModel.selected else { return }
-        if playlist.provider == .apple {
-            AppleMusicManager.shared.loadTracks(playlist, selectedSong: selected)
-        } else {
-            SpotifyManager.shared.loadTracks(playlist, selectedSong: selected)
+        Task {
+            if playlist.provider == .apple {
+                AppleMusicManager.shared.loadTracks(playlist, selectedSong: selected)
+            } else {
+                SpotifyManager.shared.loadTracks(playlist, selectedSong: selected)
+            }
+            viewModel.playlistLoaded()
         }
-        viewModel.playlistLoaded()
     }
 
     private func selected(song: PlaylistSong) {

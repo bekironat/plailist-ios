@@ -90,10 +90,13 @@ class AppleMusicManager {
             isPlaying = (playerState.playbackStatus == .playing)
             try? await Task.sleep(nanoseconds: 1_000_000_000)
             if let current = player.queue.currentEntry?.item {
-                self.selected = playlist.songs.first { song in song.musicSong?.id == current.id }
-                if let selected {
-                    FirebaseAnalytics.sendPlaying(track: selected)
+                await MainActor.run {
+                    self.selected = playlist.songs.first { song in song.musicSong?.id == current.id }
+                    if let selected {
+                        FirebaseAnalytics.sendPlaying(track: selected)
+                    }
                 }
+
             }
         }
     }

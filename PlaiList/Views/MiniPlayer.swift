@@ -109,6 +109,14 @@ struct MiniPlayer: View {
                 }
             }
         }
+        .onDisappear(perform: {
+            appleSongCancellable?.cancel()
+            applePlayingCancellable?.cancel()
+            spotifyCancellable?.cancel()
+            appleSongCancellable = nil
+            applePlayingCancellable = nil
+            spotifyCancellable = nil
+        })
     }
     private func playPause() {
         Task {

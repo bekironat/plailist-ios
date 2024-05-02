@@ -47,8 +47,6 @@ struct PlaylistPreviewView: View {
     }
 
     var body: some View {
-        ZStack {
-            Color.background.ignoresSafeArea()
             VStack {
                 VStack(alignment: .leading) {
                     Spacer(minLength: 16)
@@ -75,15 +73,10 @@ struct PlaylistPreviewView: View {
                 }
                 playlistActions()
             }
-            if loading {
-                LoadingView()
-            }
-        }
         .navigationTitle("\(result.title)")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: {
             Task {
-                viewModel.stopPlaying()
                 self.musicAuthorizationStatus = await MusicAuthorization.request()
             }
         })

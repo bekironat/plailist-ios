@@ -17,7 +17,8 @@ class ViewModel: ObservableObject {
     @Published var loading: Bool = false
 
     var canChangeSong: Bool = true
-
+    
+    @MainActor
     func selected(song: PlaylistSong?, from list: Playlist) {
         let foundSongs:[PlaylistSong] = if list.provider == .apple {
                  list.songs.filter { $0.musicSong != nil }

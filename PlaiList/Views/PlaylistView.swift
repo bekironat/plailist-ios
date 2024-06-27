@@ -87,7 +87,6 @@ struct PlaylistView: View {
         }
     }
 
-
     fileprivate func saveSpotify() -> Task<(), Never> {
         return Task {
             do {
@@ -136,7 +135,6 @@ struct PlaylistView: View {
                                 Task {
                                     await MainActor.run {
                                         startPlaying(song: theSong)
-
                                     }
                                 }
                             } label: {
@@ -153,11 +151,11 @@ struct PlaylistView: View {
                         startPlaying(song: foundSongs.first)
                     } label: {
                         Text("Start Listening with ".localized)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Color.appText)
                             .font(.system(size: 16))
                         if list.provider == .apple {
                             (Text(Image(systemName: "applelogo")).font(.system(size: 28, weight: .bold)) + Text(" Music").font(.system(size: 22, weight: .bold)))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(Color.appText)
                                 .frame(width: 96, height: 32)
                         } else {
                             Image("SpotifyLogo")
@@ -172,6 +170,10 @@ struct PlaylistView: View {
                         .fill(Color.black)
                         .frame(height: 48)
                 }
+                .padding()
+                Button(action: {
+                    savePlaylist()
+                }, label: {Label("Save the playlist to \(list.provider == .apple ? "Apple Music" : "Spotify")".localized, systemImage: "arrow.down.app.fill")})
                 .padding()
             }
             .padding(.bottom, 16)
@@ -188,11 +190,7 @@ struct PlaylistView: View {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Menu {
                     Button(action: {
-                        if list.provider == .apple {
-                            let _ = saveAppleMusic()
-                        } else {
-                            let _ = saveSpotify()
-                        }
+                        savePlaylist()
                     }, label: {Label("Save the playlist".localized, systemImage: "arrow.down.app.fill")})
                     Button(action: {
                         if list.provider == .apple {
@@ -212,6 +210,14 @@ struct PlaylistView: View {
             }
         }
         .musicSubscriptionOffer(isPresented: $isShowingSubscriptionOffer, options: subscriptionOfferOptions)
+    }
+
+    private func savePlaylist() {
+        if list.provider == .apple {
+            let _ = saveAppleMusic()
+        } else {
+            let _ = saveSpotify()
+        }
     }
 
     private func startPlaying(song: PlaylistSong?) {
@@ -263,9 +269,6 @@ struct SongView: View {
 
     var body: some View {
         HStack {
-            /*Image("albumCover")
-                .resizable()
-                .aspectRatio(contentMode: .fit) */
             LazyImage(url: imageUrl)
                 .background(Color.promptBackground)
                 .scaledToFit()
@@ -277,7 +280,7 @@ struct SongView: View {
                 Text(title)
                     .font(.callout)
                     .fontWeight(.medium)
-                    .foregroundStyle(.text)
+                    .foregroundStyle(.appText)
                 Text(artist)
                     .font(.caption)
                     .foregroundStyle(.gray)

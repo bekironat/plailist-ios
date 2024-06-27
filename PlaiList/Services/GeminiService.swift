@@ -33,9 +33,10 @@ protocol GenerativeAIService {
 class GeminiService: GenerativeAIService {
 
     private static let inputExample = """
-    You are a music expert that can find and recommend songs for users who are seaching for good quality music.
-    Generate playlist which we can define it with these words "Best heavy metal songs", playlist size must be between 20 or 35 songs. Songs should be available on Apple Music and Spotify streaming services. Playlist should not contain dublicate songs with same name and artist. Json output fields' names should have same example output fields' name.
-    If output json fields are missing set them as null. Try to maximize the variation of songs and artist.
+    I'm putting together a playlist for user who described it as Best heavy metal songs.
+    Songs should be available on Apple Music and Spotify streaming services.
+    JSON output fields' names should have same example output fields' name.
+    If output JSON fields are missing set them as null. Try to maximize the variation of songs and artist.
     """
 
     private static let outputExample = """
@@ -58,11 +59,6 @@ class GeminiService: GenerativeAIService {
             "artist": "Dio"
         },
         {
-            "song": "Crazy Train",
-            "album": "Blizzard of Ozz",
-            "artist": "Ozzy Osbourne"
-        },
-        {
             "song": "Black Wind, Fire and Steel",
             "album": "Fighting the World",
             "artist": "Manowar"
@@ -73,44 +69,14 @@ class GeminiService: GenerativeAIService {
             "artist": "Black Sabbath"
         },
         {
-            "song": "Peace Sells",
-            "album": "Peace Sells... But Who's Buying?",
-            "artist": "Megadeth"
-        },
-        {
             "song": "I Wanna Be Somebody",
             "album": "W.A.S.P.",
             "artist": "W.A.S.P."
         },
         {
-            "song": "Eternal Rains Will Come",
-            "album": "Pale Communion",
-            "artist": "Opeth"
-        },
-        {
             "song": "Painkiller",
             "album": "Painkiller",
             "artist": "Judas Priest"
-        },
-        {
-            "song": "Got the Time",
-            "album": "Persistence of Time",
-            "artist": "Anthrax"
-        },
-        {
-            "song": "Pull Me Under",
-            "album": "Images and Words",
-            "artist": "Dream Theater"
-        },
-        {
-            "song": "Aerials",
-            "album": "Toxicity",
-            "artist": "System Of A Down"
-        },
-        {
-            "song": "Schism",
-            "album": "Lateralus",
-            "artist": "TOOL"
         },
         {
             "song": "Tornado Of Souls",
@@ -133,16 +99,6 @@ class GeminiService: GenerativeAIService {
             "artist": "Iron Maiden"
         },
         {
-            "song": "Meet Your Maker",
-            "album": "Foregone",
-            "artist": "In Flames"
-        },
-        {
-            "song": "Alma Mater",
-            "album": "Wolfheart",
-            "artist": "Moonspell"
-        },
-        {
             "song": "The Shadow Of The Abattoir",
             "album": "In The Court Of The Dragon",
             "artist": "Trivium"
@@ -151,41 +107,6 @@ class GeminiService: GenerativeAIService {
             "song": "Raining Blood",
             "album": "Reign In Blood",
             "artist": "Slayer"
-        },
-        {
-            "song": "Ich will",
-            "album": "Mutter",
-            "artist": "Rammstein"
-        },
-        {
-            "song": "Sultan's Curse",
-            "album": "Emperor of Sand",
-            "artist": "Mastodon"
-        },
-        {
-            "song": "Square Hammer",
-            "album": "Meliora",
-            "artist": "Ghost"
-        },
-        {
-            "song": "Numb",
-            "album": "Meteora",
-            "artist": "LINKIN PARK"
-        },
-        {
-            "song": "Everytime I Die",
-            "album": "Follow the Reaper",
-            "artist": "Children of Bodom"
-        },
-        {
-            "song": "Forward Momentum",
-            "album": "Atoma",
-            "artist": "Dark Tranquillity"
-        },
-        {
-            "song": "Halo",
-            "album": "The Blackening",
-            "artist": "Machine Head"
         },
         {
             "song": "End of All Hope",
@@ -216,35 +137,50 @@ class GeminiService: GenerativeAIService {
     }"
     """
 
-
-
+    private static let systemInstructions = """
+        You are a music DJ that can find and recommend songs for users who wants playlist for their needs and choices.
+        Playlist size should be around 15 songs.
+        Playlist should not contain dublicate songs with same name and artist.
+    """
 
     var model: GenerativeModel
     private var chatHistory: [ModelContent] = []
     private var chat: Chat
 
     init() {
+
+       /* let config = GenerationConfig(
+          temperature: 1,
+          topP: 0.95,
+          topK: 0,
+          maxOutputTokens: 8192,
+          responseMIMEType: "application/json"
+        ) */
+
         let config = GenerationConfig(
-            temperature: 0.85,
-            topP: 0.75,
-            topK: 24,
-            maxOutputTokens: 6144
-        )
+            temperature: 2,
+            topP: 0.95,
+            topK: 64,
+            maxOutputTokens: 8192,
+           responseMIMEType: "application/json"
+         )
 
         guard let apiKey = Bundle.main.infoDictionary?["GEMINI_API_KEY"] as? String else {
             fatalError("Add `GEMINI_API_KEY` as an Environment Variable in your app's scheme.")
         }
 
         model = GenerativeModel(
-            name: "gemini-1.0-pro-001",
+            //name: "gemini-1.0-pro-001",
+            //name: "gemini-1.5-pro-latest",
+            name: "gemini-1.5-flash-latest",
             apiKey: apiKey,
             generationConfig: config,
             safetySettings: [
-                SafetySetting(harmCategory: .harassment, threshold: .blockMediumAndAbove),
+                SafetySetting(harmCategory: .harassment, threshold: .blockNone),
                 SafetySetting(harmCategory: .hateSpeech, threshold: .blockMediumAndAbove),
                 SafetySetting(harmCategory: .sexuallyExplicit, threshold: .blockMediumAndAbove),
                 SafetySetting(harmCategory: .dangerousContent, threshold: .blockMediumAndAbove)
-            ]
+            ], systemInstruction: Self.systemInstructions
         )
         chat = model.startChat(history: chatHistory)
     }
@@ -252,8 +188,10 @@ class GeminiService: GenerativeAIService {
     func sendQuery(text: String) async throws -> GenerativePlaylistModel {
         let spotify = SpotifyManager.shared.isSpotifyAvalaible ? " and Spotify" : ""
         let query = """
-        You are a music expert that can find and recommend songs for users who are seaching for good quality music.
-        Generate playlist in plain json output format which contains title for playlist and playlist field with array of list items contains artist, song, genre, year. We can define tracks with these words " \(text) ". Title for playlist will have 'title' key. All the json field keys should be lower case. Playlist size should be between 15 to 20 tracks. Songs should be available on Apple Music\(spotify) streaming services. Try to maximize the variation of songs and artist.
+            I'm putting together a playlist for \(text).
+            Songs should be available on Apple Music\(spotify) streaming services.
+            JSON output fields' names should have same example output fields' name.
+            If output JSON fields are missing set them as null. Try to maximize the variation of songs and artist.
         """ //  rhythm, vocals, list of topics, list of themes and list of symbols.
 
         let response = try await chat.sendMessage(query)
@@ -270,8 +208,6 @@ class GeminiService: GenerativeAIService {
         guard let data = responseJson.data(using: .utf8), !responseJson.isEmpty else { throw GenerativeAIServiceError.responseEmpty }
         do {
             var model = try JSONDecoder().decode(GenerativePlaylistModel.self, from: data)
-            //chatHistory.append(ModelContent(role: "user", parts: text))
-            //chatHistory.append(ModelContent(role: "model", parts: responseText))
             model.prompt = text
             return model
         } catch {
@@ -282,9 +218,13 @@ class GeminiService: GenerativeAIService {
 
     func generateContent(text: String) async throws -> GenerativePlaylistModel {
         let spotify = SpotifyManager.shared.isSpotifyAvalaible ? " and Spotify" : ""
+
         let input = """
-         Generate playlist which we can define it with these words " \(text) ", playlist size must be between 20 or 35 songs. Songs should be available on Apple Music\(spotify) streaming services. Json output fields' names should have same example output fields' name. Try to maximize the variation of songs and artist. Playlist should not contain dublicate songs with same name and artist.
-         """
+            I'm putting together a playlist for user who described it as \(text).
+            Songs should be available on Apple Music\(spotify) streaming services.
+            JSON output fields' names should have same example output fields' name.
+            If output JSON fields are missing set them as null. Try to maximize the variation of songs and artist.
+        """
 
         let example = GenerativeAIPrompt(input: Self.inputExample,
                                          output: Self.outputExample)

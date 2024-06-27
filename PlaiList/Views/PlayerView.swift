@@ -83,7 +83,7 @@ struct PlayerView: View {
                 Text(artist)
                     .font(.title)
                     .padding(.top, 1)
-                    .foregroundStyle(.text)
+                    .foregroundStyle(.appText)
                     .fontWeight(.medium)
                     .multilineTextAlignment(.center)
 
@@ -91,14 +91,14 @@ struct PlayerView: View {
                     .font(.headline)
                     .fontWeight(.semibold)
                     .padding(.top, 1)
-                    .foregroundStyle(.text)
+                    .foregroundStyle(.appText)
                     .multilineTextAlignment(.center)
 
                 Text(album)
                     .font(.headline)
                     .padding(.top, 1)
                     .fontWeight(.semibold)
-                    .foregroundStyle(.text)
+                    .foregroundStyle(.appText)
                     .multilineTextAlignment(.center)
 
                 HStack {
@@ -142,7 +142,7 @@ struct PlayerView: View {
                         HStack(spacing: 8) {
                             Spacer()
                             Text("Play on")
-                                .foregroundStyle(.white)
+                                .foregroundStyle(Color.appText)
                                 .font(.system(size: 20, weight: .bold))
                             Image("SpotifyLogo")
                                 .resizable()

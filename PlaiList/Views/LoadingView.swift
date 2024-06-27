@@ -16,7 +16,7 @@ struct LoadingView: View {
             Text("Loading".localized)
                 .font(.callout)
                 .fontWeight(.semibold)
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.appText)
         }
         .frame(width: 120, height: 120)
         .background {

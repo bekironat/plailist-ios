@@ -67,10 +67,10 @@ struct MiniPlayer: View {
                 Text(title)
                     .font(.callout)
                     .fontWeight(.bold)
-                    .foregroundStyle(.text)
+                    .foregroundStyle(Color.appText)
                 Text(artist)
                     .font(.caption)
-                    .foregroundStyle(.text)
+                    .foregroundStyle(.appText)
             }
             Spacer()
             Button {

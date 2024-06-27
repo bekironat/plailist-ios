@@ -25,7 +25,7 @@ struct ChatContainerView<V:View>: View {
         } else {
             Image(systemName: "person.fill")
                 .resizable()
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.appText)
             .scaledToFit()
         }
     }
@@ -65,13 +65,13 @@ struct ChatContainerView<V:View>: View {
         VStack {
             ChatContainerView(direction: .left, content: {
                 Text("Hello, World! Hello, World! Hello, World! Hello, World! Hello, World! Hello, World!")
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.appText)
                     .padding()
             })
 
             ChatContainerView(direction: .right, content: {
                 Text("Hello, World!")
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.appText)
                     .padding()
             })
         }

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="22758" systemVersion="23F79" minimumToolsVersion="Automatic" sourceLanguage="Swift" usedWithCloudKit="YES" usedWithSwiftData="YES" userDefinedModelVersionIdentifier="">
+    <entity name="PlaylistEntity" representedClassName="PlaylistEntity" syncable="YES" codeGenerationType="class">
+        <attribute name="insertDate" attributeType="Date" defaultDateTimeInterval="739723920" usesScalarValueType="NO"/>
+        <attribute name="playlistId" attributeType="String" defaultValueString=""/>
+        <attribute name="prompt" attributeType="String" defaultValueString=""/>
+        <attribute name="title" attributeType="String" defaultValueString=""/>
+        <relationship name="items" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="PlaylistItemEntity" inverseName="owner" inverseEntity="PlaylistItemEntity"/>
+    </entity>
+    <entity name="PlaylistItemEntity" representedClassName="PlaylistItemEntity" syncable="YES" codeGenerationType="class">
+        <attribute name="album" attributeType="String" defaultValueString=""/>
+        <attribute name="artist" attributeType="String" defaultValueString=""/>
+        <attribute name="createDate" attributeType="Date" defaultDateTimeInterval="739723980" usesScalarValueType="NO"/>
+        <attribute name="ownerId" attributeType="String" defaultValueString=""/>
+        <attribute name="song" attributeType="String" defaultValueString=""/>
+        <relationship name="owner" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="PlaylistEntity" inverseName="items" inverseEntity="PlaylistEntity"/>
+    </entity>
+</model>

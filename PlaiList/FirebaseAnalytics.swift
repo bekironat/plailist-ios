@@ -27,11 +27,18 @@ class FirebaseAnalytics {
             }
             return nil
         }
-        //guard let json = try? JSONEncoder().encode(list) else { return }
-        Analytics.logEvent("generated_playlist", parameters: ["service": service,
-                                                              "title": playlist.title,
-                                                              "prompt": playlist.prompt,
-                                                              "playlist_count": list.count])
+        var eventParameters: [String: Any] = ["service": service,
+                              "title": playlist.title,
+                              "prompt": playlist.prompt,
+                              "playlist_count": list.count]
+
+        for (index, song) in playlist.songs.enumerated() {
+            eventParameters["playlist_index_\(index)_artist"] = song.item.artist
+            eventParameters["playlist_index_\(index)_album"] = song.item.album ?? ""
+            eventParameters["playlist_index_\(index)_song"] = song.item.song
+        }
+
+        Analytics.logEvent("generated_playlist", parameters: eventParameters)
     }
 
     class func sendError(text: String, for prompt: String = "other errors") {

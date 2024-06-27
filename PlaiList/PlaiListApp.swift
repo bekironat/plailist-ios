@@ -22,13 +22,14 @@ struct PlaiListApp: App {
         let appearance = UINavigationBarAppearance()
         appearance.configureWithOpaqueBackground()
         appearance.backgroundColor = UIColor.background
-        appearance.titleTextAttributes = [.foregroundColor: UIColor.text] // Set title color to red
-        appearance.largeTitleTextAttributes = [.foregroundColor: UIColor.text] // Set large title color to red
+        appearance.titleTextAttributes = [.foregroundColor: UIColor.appText] // Set title color to red
+        appearance.largeTitleTextAttributes = [.foregroundColor: UIColor.appText] // Set large title color to red
 
         // Apply the appearance
         UINavigationBar.appearance().standardAppearance = appearance
         UINavigationBar.appearance().compactAppearance = appearance
         UINavigationBar.appearance().scrollEdgeAppearance = appearance
+
     }
 
     var body: some Scene {

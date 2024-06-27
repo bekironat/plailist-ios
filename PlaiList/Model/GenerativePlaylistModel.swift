@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct GenerativePlaylistModel: Codable, Hashable {
+struct GenerativePlaylistModel: Codable, Hashable, Identifiable {
     static func == (lhs: GenerativePlaylistModel, rhs: GenerativePlaylistModel) -> Bool {
         lhs.playlist.first == rhs.playlist.first && lhs.title == rhs.title && lhs.playlist.first != nil
     }
@@ -15,6 +15,11 @@ struct GenerativePlaylistModel: Codable, Hashable {
     let playlist: [PlaylistItem]
     let title: String
     var prompt: String?
+    var id = UUID()
+
+    enum CodingKeys: String, CodingKey {
+        case title, playlist
+    }
 }
 
 struct PlaylistItem: Codable, Hashable, Identifiable {

@@ -58,6 +58,7 @@ enum TabScreen: Int, CaseIterable {
 }
 
 struct OnboardingView: View {
+    static let CompletedNotification = Notification.Name("OnboardingCompleted")
     @Binding var show: Bool
     @State private var selectedTab: TabScreen = .screen1
     @State private var index = 0
@@ -95,37 +96,22 @@ struct OnboardingView: View {
                     .ignoresSafeArea()
 
                     VStack(alignment: .trailing) {
-                        Button {
-                            gotoHome()
-                        } label: {
-                            Text(isLastScreen ? "Done".localized : "Skip".localized)
-                                .foregroundStyle(.white)
-                                .font(.callout)
-                                .fontWeight(.semibold)
-                                .padding(8)
-                                .background(Capsule(style: .circular))
-                        }
-                        .padding(.vertical, 8)
-                        .padding(.horizontal, 0)
                         Spacer()
-                        if selectedTab != .screen5 {
                             Button {
-                                if index == screens.endIndex {
+                                if isLastScreen {
                                     gotoHome()
                                 } else {
                                     selectedTab = screens[index + 1]
                                 }
                             } label: {
-                                Label("Next".localized, systemImage: "chevron.forward.2")
+                                Text(isLastScreen ? "Done".localized : "Next".localized)
                                     .font(.callout)
                                     .fontWeight(.semibold)
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(Color.appText)
                                     .padding(8)
                                     .background(Capsule(style: .circular))
-                                    .labelStyle(ReverseLabelStyle())
                             }
                             .padding(.horizontal, 0)
-                        }
                     }
                     .onChange(of: selectedTab, perform: { _ in
                         guard let current = screens.firstIndex(of: selectedTab) else { return }
@@ -137,6 +123,9 @@ struct OnboardingView: View {
         }
         .padding(0)
         .ignoresSafeArea()
+        .onDisappear(perform: {
+            NotificationCenter.default.post(name: Self.CompletedNotification, object: nil)
+        })
     }
 
     func gotoHome() {

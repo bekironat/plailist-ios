@@ -19,6 +19,7 @@
 		F03CCB6B2BBC441F00346007 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = F03CCB602BBC441F00346007 /* Localizable.strings */; };
 		F03CCB6D2BBC441F00346007 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = F03CCB642BBC441F00346007 /* Localizable.strings */; };
 		F03CCB702BBC513D00346007 /* DateOperations.swift in Sources */ = {isa = PBXBuildFile; fileRef = F03CCB6F2BBC513D00346007 /* DateOperations.swift */; };
+		F06B1D062C175F7100DAC7CB /* SavedPromptsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F06B1D052C175F7100DAC7CB /* SavedPromptsView.swift */; };
 		F077F2BE2B7E53F1001099AC /* PlaiListApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F077F2BD2B7E53F1001099AC /* PlaiListApp.swift */; };
 		F077F2C02B7E53F1001099AC /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F077F2BF2B7E53F1001099AC /* HomeView.swift */; };
 		F077F2C22B7E53F2001099AC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F077F2C12B7E53F2001099AC /* Assets.xcassets */; };
@@ -46,6 +47,9 @@
 		F0829B152B88C538001956B2 /* PlaylistPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0829B142B88C538001956B2 /* PlaylistPreviewView.swift */; };
 		F0829B172B88C593001956B2 /* PreviewData.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0829B162B88C593001956B2 /* PreviewData.swift */; };
 		F0834A632BA0B01700BAD6CC /* AlertMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0834A622BA0B01700BAD6CC /* AlertMessage.swift */; };
+		F0BCF8452BFB5A66008DB200 /* ToolTipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0BCF8442BFB5A66008DB200 /* ToolTipView.swift */; };
+		F0C3BE0A2C0E4BA7004063AC /* CoreDataStack.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0C3BE092C0E4BA7004063AC /* CoreDataStack.swift */; };
+		F0C3BE0D2C0E4BDF004063AC /* DataModel.xcdatamodeld in Sources */ = {isa = PBXBuildFile; fileRef = F0C3BE0B2C0E4BDF004063AC /* DataModel.xcdatamodeld */; };
 		F0C713252BD2CC11008BE587 /* ChatContainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0C713242BD2CC11008BE587 /* ChatContainerView.swift */; };
 		F0CC4BA72BD2DC1600F98EAC /* ChatMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CC4BA62BD2DC1600F98EAC /* ChatMessage.swift */; };
 		F0CC4BC32BD3097A00F98EAC /* KeyboardResponder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CC4BC22BD3097A00F98EAC /* KeyboardResponder.swift */; };
@@ -90,6 +94,7 @@
 		F03CCB5F2BBC441F00346007 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/Localizable.strings; sourceTree = "<group>"; };
 		F03CCB632BBC441F00346007 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
 		F03CCB6F2BBC513D00346007 /* DateOperations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateOperations.swift; sourceTree = "<group>"; };
+		F06B1D052C175F7100DAC7CB /* SavedPromptsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedPromptsView.swift; sourceTree = "<group>"; };
 		F077F2BA2B7E53F1001099AC /* PlaiList.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PlaiList.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F077F2BD2B7E53F1001099AC /* PlaiListApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaiListApp.swift; sourceTree = "<group>"; };
 		F077F2BF2B7E53F1001099AC /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
@@ -107,6 +112,9 @@
 		F0829B142B88C538001956B2 /* PlaylistPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistPreviewView.swift; sourceTree = "<group>"; };
 		F0829B162B88C593001956B2 /* PreviewData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewData.swift; sourceTree = "<group>"; };
 		F0834A622BA0B01700BAD6CC /* AlertMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertMessage.swift; sourceTree = "<group>"; };
+		F0BCF8442BFB5A66008DB200 /* ToolTipView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolTipView.swift; sourceTree = "<group>"; };
+		F0C3BE092C0E4BA7004063AC /* CoreDataStack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreDataStack.swift; sourceTree = "<group>"; };
+		F0C3BE0C2C0E4BDF004063AC /* DataModel.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = DataModel.xcdatamodel; sourceTree = "<group>"; };
 		F0C713242BD2CC11008BE587 /* ChatContainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatContainerView.swift; sourceTree = "<group>"; };
 		F0CC4BA62BD2DC1600F98EAC /* ChatMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatMessage.swift; sourceTree = "<group>"; };
 		F0CC4BC22BD3097A00F98EAC /* KeyboardResponder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardResponder.swift; sourceTree = "<group>"; };
@@ -166,6 +174,7 @@
 		F077F2B12B7E53F1001099AC = {
 			isa = PBXGroup;
 			children = (
+				F0C3BE0B2C0E4BDF004063AC /* DataModel.xcdatamodeld */,
 				F0D0559C2B9A054A00467BB4 /* Plailist-Bridging-Header.h */,
 				F077F2BC2B7E53F1001099AC /* PlaiList */,
 				F077F2BB2B7E53F1001099AC /* Products */,
@@ -184,6 +193,7 @@
 		F077F2BC2B7E53F1001099AC /* PlaiList */ = {
 			isa = PBXGroup;
 			children = (
+				F0C3BE082C0E4B89004063AC /* Utility */,
 				F03CCB672BBC441F00346007 /* Localizable */,
 				F0D816652BAC8C4E001648FE /* OnBoarding */,
 				F0D0559A2B9A047E00467BB4 /* SpotifyiOS.xcframework */,
@@ -238,6 +248,8 @@
 				F01037D82BB323AE00DA86FA /* MiniPlayer.swift */,
 				F0C713242BD2CC11008BE587 /* ChatContainerView.swift */,
 				F0CC4BC22BD3097A00F98EAC /* KeyboardResponder.swift */,
+				F0BCF8442BFB5A66008DB200 /* ToolTipView.swift */,
+				F06B1D052C175F7100DAC7CB /* SavedPromptsView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -252,6 +264,14 @@
 				F0CC4BA62BD2DC1600F98EAC /* ChatMessage.swift */,
 			);
 			path = Model;
+			sourceTree = "<group>";
+		};
+		F0C3BE082C0E4B89004063AC /* Utility */ = {
+			isa = PBXGroup;
+			children = (
+				F0C3BE092C0E4BA7004063AC /* CoreDataStack.swift */,
+			);
+			path = Utility;
 			sourceTree = "<group>";
 		};
 		F0D4F1722BE2101300BFECAE /* Frameworks */ = {
@@ -378,6 +398,7 @@
 				F0829B092B87DACB001956B2 /* EnvironmentExtensions.swift in Sources */,
 				F03CCB682BBC441F00346007 /* AppLokalisationManager.swift in Sources */,
 				F0CC4BA72BD2DC1600F98EAC /* ChatMessage.swift in Sources */,
+				F0BCF8452BFB5A66008DB200 /* ToolTipView.swift in Sources */,
 				F077F2C02B7E53F1001099AC /* HomeView.swift in Sources */,
 				F0834A632BA0B01700BAD6CC /* AlertMessage.swift in Sources */,
 				F0D816672BAC8C70001648FE /* OnboardingView.swift in Sources */,
@@ -389,15 +410,18 @@
 				F0829B0F2B88A4C0001956B2 /* Playlist.swift in Sources */,
 				F0322BCA2B92162C0050A114 /* LoadingView.swift in Sources */,
 				F0322BCC2B92182D0050A114 /* AppImageView.swift in Sources */,
+				F0C3BE0A2C0E4BA7004063AC /* CoreDataStack.swift in Sources */,
 				F0D816692BAD6F7E001648FE /* OnboardingScreenView.swift in Sources */,
 				F0829B152B88C538001956B2 /* PlaylistPreviewView.swift in Sources */,
 				F0D0559E2B9A067400467BB4 /* SpotifyManager.swift in Sources */,
 				F0FF67472B8CCECC00AE0E3C /* PlaylistView.swift in Sources */,
+				F06B1D062C175F7100DAC7CB /* SavedPromptsView.swift in Sources */,
 				F01037DD2BB34F8D00DA86FA /* ViewModel.swift in Sources */,
 				F01037D92BB323AE00DA86FA /* MiniPlayer.swift in Sources */,
 				F03CCB702BBC513D00346007 /* DateOperations.swift in Sources */,
 				F0829B0D2B88A32F001956B2 /* DeviceMetrics.swift in Sources */,
 				F0829B112B88A91B001956B2 /* ContentView.swift in Sources */,
+				F0C3BE0D2C0E4BDF004063AC /* DataModel.xcdatamodeld in Sources */,
 				F0829B172B88C593001956B2 /* PreviewData.swift in Sources */,
 				F0CC4BC32BD3097A00F98EAC /* KeyboardResponder.swift in Sources */,
 				F0829B072B87CA03001956B2 /* GenerativePlaylistModel.swift in Sources */,
@@ -572,7 +596,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = PlaiList/PlaiList.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 13;
+				CURRENT_PROJECT_VERSION = 15;
 				DEVELOPMENT_ASSET_PATHS = "\"PlaiList/Preview Content\"";
 				DEVELOPMENT_TEAM = V66D58V2S8;
 				ENABLE_PREVIEWS = YES;
@@ -592,7 +616,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				OTHER_LDFLAGS = "-ObjC";
 				PRODUCT_BUNDLE_IDENTIFIER = com.onat.PlaiList;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -610,7 +634,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = PlaiList/PlaiList.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 13;
+				CURRENT_PROJECT_VERSION = 15;
 				DEVELOPMENT_ASSET_PATHS = "\"PlaiList/Preview Content\"";
 				DEVELOPMENT_TEAM = V66D58V2S8;
 				ENABLE_PREVIEWS = YES;
@@ -630,7 +654,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				OTHER_LDFLAGS = "-ObjC";
 				PRODUCT_BUNDLE_IDENTIFIER = com.onat.PlaiList;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -763,6 +787,20 @@
 			productName = NukeUI;
 		};
 /* End XCSwiftPackageProductDependency section */
+
+/* Begin XCVersionGroup section */
+		F0C3BE0B2C0E4BDF004063AC /* DataModel.xcdatamodeld */ = {
+			isa = XCVersionGroup;
+			children = (
+				F0C3BE0C2C0E4BDF004063AC /* DataModel.xcdatamodel */,
+			);
+			currentVersion = F0C3BE0C2C0E4BDF004063AC /* DataModel.xcdatamodel */;
+			name = DataModel.xcdatamodeld;
+			path = /Users/bekironat/Projects/PlaiList/DataModel.xcdatamodeld;
+			sourceTree = "<group>";
+			versionGroupType = wrapper.xcdatamodel;
+		};
+/* End XCVersionGroup section */
 	};
 	rootObject = F077F2B22B7E53F1001099AC /* Project object */;
 }

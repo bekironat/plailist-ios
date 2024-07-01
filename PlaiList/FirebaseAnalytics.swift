@@ -10,7 +10,6 @@ import FirebaseAnalytics
 
 class FirebaseAnalytics {
     class func sendGenerative(result: GenerativePlaylistModel) {
-        //guard let json = try? JSONEncoder().encode(result.playlist) else { return }
         Analytics.logEvent("received_generative_ai_result", parameters: ["title" : result.title,
                                                                          "playlist_count": result.playlist.count,
                                                                          "prompt": result.prompt,

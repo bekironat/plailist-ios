@@ -67,7 +67,7 @@ class CoreDataStack: ObservableObject {
             request.predicate = NSPredicate(format: "playlistId MATCHES %@", playlistId)
             request.fetchLimit = 1
             guard let playlist = try persistentContainer.viewContext.fetch(request).first else { return }
-            try persistentContainer.viewContext.delete(playlist)
+            persistentContainer.viewContext.delete(playlist)
         }catch {
             print("Failed to fetch the context:", error.localizedDescription)
         }

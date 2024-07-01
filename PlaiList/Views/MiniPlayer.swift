@@ -17,40 +17,23 @@ struct MiniPlayer: View {
 
     @State var appleSongCancellable: AnyCancellable?
     @State var applePlayingCancellable: AnyCancellable?
-    @State var spotifyCancellable: AnyCancellable?
 
     @EnvironmentObject var viewModel: ViewModel
 
     var imageUrl: URL? {
-        if selected?.musicSong != nil {
-            return selected?.musicSong?.artwork?.url(width: 256, height: 256)
-        } else {
-            return URL(string: selected?.spotifySong?.images.first(where: { $0.width == 300 && $0.height == 300})?.url ?? "")
-        }
+        selected?.musicSong?.artwork?.url(width: 256, height: 256)
     }
 
     var title: String {
-        if  selected?.musicSong != nil {
-            return selected?.musicSong?.title ?? ""
-        } else {
-            return selected?.spotifySong?.name ?? ""
-        }
+        selected?.musicSong?.title ?? ""
     }
 
     var artist: String {
-        if  selected?.musicSong != nil {
-            return selected?.musicSong?.artistName ?? ""
-        } else {
-            return selected?.spotifySong?.artist ?? ""
-        }
+        selected?.musicSong?.artistName ?? ""
     }
 
     var album: String {
-        if  selected?.musicSong != nil {
-           return selected?.musicSong?.albumTitle ?? ""
-        } else {
-            return selected?.spotifySong?.album ?? ""
-        }
+        selected?.musicSong?.albumTitle ?? ""
     }
 
     var body: some View {
@@ -97,25 +80,11 @@ struct MiniPlayer: View {
             applePlayingCancellable = AppleMusicManager.shared.playing.sink { playing in
                 isPlaying = playing
             }
-
-            spotifyCancellable = SpotifyManager.shared.state.sink { state in
-                guard let state, let playlist = viewModel.playlist else { return }
-                selected = playlist.songs.first { listSong in
-                    listSong.spotifySong?.uri == state.track.uri
-                }
-                self.isPlaying = !state.isPaused
-                if let song = selected {
-                    viewModel.changed(song)
-                }
-            }
         }
         .onDisappear(perform: {
             appleSongCancellable?.cancel()
             applePlayingCancellable?.cancel()
-            spotifyCancellable?.cancel()
-            appleSongCancellable = nil
             applePlayingCancellable = nil
-            spotifyCancellable = nil
         })
     }
     private func playPause() {
@@ -132,9 +101,6 @@ struct MiniPlayer: View {
         guard let playlist = viewModel.playlist else { return }
         if playlist.provider == .apple {
             AppleMusicManager.shared.pause()
-        } else {
-            SpotifyManager.shared.pause()
-            isPlaying = false
         }
     }
 
@@ -142,10 +108,6 @@ struct MiniPlayer: View {
         guard let playlist = viewModel.playlist else { return }
         if playlist.provider == .apple {
             try await AppleMusicManager.shared.play()
-        } else {
-            if let current = selected?.spotifySong {
-                SpotifyManager.shared.resume(song: current)
-            }
         }
     }
 }

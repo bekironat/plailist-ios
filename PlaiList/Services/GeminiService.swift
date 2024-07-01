@@ -186,10 +186,9 @@ class GeminiService: GenerativeAIService {
     }
 
     func sendQuery(text: String) async throws -> GenerativePlaylistModel {
-        let spotify = SpotifyManager.shared.isSpotifyAvalaible ? " and Spotify" : ""
         let query = """
             I'm putting together a playlist for \(text).
-            Songs should be available on Apple Music\(spotify) streaming services.
+            Songs should be available on Apple Music streaming services.
             JSON output fields' names should have same example output fields' name.
             If output JSON fields are missing set them as null. Try to maximize the variation of songs and artist.
         """ //  rhythm, vocals, list of topics, list of themes and list of symbols.
@@ -217,11 +216,10 @@ class GeminiService: GenerativeAIService {
     }
 
     func generateContent(text: String) async throws -> GenerativePlaylistModel {
-        let spotify = SpotifyManager.shared.isSpotifyAvalaible ? " and Spotify" : ""
 
         let input = """
             I'm putting together a playlist for user who described it as \(text).
-            Songs should be available on Apple Music\(spotify) streaming services.
+            Songs should be available on Apple Music streaming services.
             JSON output fields' names should have same example output fields' name.
             If output JSON fields are missing set them as null. Try to maximize the variation of songs and artist.
         """

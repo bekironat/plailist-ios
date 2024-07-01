@@ -193,16 +193,6 @@ struct PlayerView: View {
                     viewModel.changed(song)
                 }
 
-                spotifyObserver = SpotifyManager.shared.state.sink { state in
-                    guard let state, let playlist = viewModel.playlist else { return }
-                    let selected = playlist.songs.first { listSong in
-                        listSong.spotifySong?.uri == state.track.uri
-                    }
-                    self.isPlaying = !state.isPaused
-                    if let song = selected {
-                        viewModel.changed(song)
-                    }
-                }
                 loadTracks()
             })
             .onDisappear{
@@ -225,8 +215,6 @@ struct PlayerView: View {
         Task {
             if playlist.provider == .apple {
                 AppleMusicManager.shared.loadTracks(playlist, selectedSong: selected)
-            } else {
-                SpotifyManager.shared.loadTracks(playlist, selectedSong: selected)
             }
             viewModel.playlistLoaded()
         }
@@ -237,9 +225,6 @@ struct PlayerView: View {
         if playlist.provider == .apple {
             AppleMusicManager.shared.pause()
             AppleMusicManager.shared.loadTracks(playlist, selectedSong: song)
-            viewModel.changed(song)
-        } else {
-            SpotifyManager.shared.loadTracks(playlist, selectedSong: song)
             viewModel.changed(song)
         }
     }
@@ -258,20 +243,13 @@ struct PlayerView: View {
         guard let playlist = viewModel.playlist else { return }
         if playlist.provider == .apple {
             AppleMusicManager.shared.pause()
-        } else {
-            SpotifyManager.shared.pause()
-            isPlaying = false
         }
     }
 
     private func play() async throws {
-        guard let playlist = viewModel.playlist, let selected = viewModel.selected else { return }
+        guard let playlist = viewModel.playlist, let _ = viewModel.selected else { return }
         if playlist.provider == .apple {
             try await AppleMusicManager.shared.play()
-        } else {
-            if let current = selected.spotifySong {
-                SpotifyManager.shared.resume(song: current)
-            }
         }
     }
 
@@ -279,8 +257,6 @@ struct PlayerView: View {
         guard let playlist = viewModel.playlist else { return }
         if playlist.provider == .apple {
             AppleMusicManager.shared.skipNextSong()
-        } else {
-            SpotifyManager.shared.skipNextSong()
         }
     }
 
@@ -288,8 +264,6 @@ struct PlayerView: View {
         guard let playlist = viewModel.playlist else { return }
         if playlist.provider == .apple {
             AppleMusicManager.shared.skipPreviousSong()
-        } else {
-            SpotifyManager.shared.skipPreviousSong()
         }
     }
 
@@ -305,11 +279,7 @@ struct PlayerSongView: View {
     let isPlaying: Bool
 
     var imageUrl: URL? {
-        if let song = listing.musicSong {
-            return song.artwork?.url(width: 48, height: 48)
-        } else {
-            return URL(string: listing.spotifySong?.images.first(where: { $0.width == 64 && $0.height == 64})?.url ?? "")
-        }
+        listing.musicSong?.artwork?.url(width: 48, height: 48)
     }
 
     @ViewBuilder var actionImage: some View {

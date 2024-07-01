@@ -83,6 +83,6 @@ class DateOperations {
 
     var todayString: String {
         formatter.dateFormat = "dd.MM.yyyy"
-        return formatter.string(from: Date()) ?? ""
+        return formatter.string(from: Date())
     }
 }

@@ -87,42 +87,6 @@ struct PlaylistView: View {
         }
     }
 
-    fileprivate func saveSpotify() -> Task<(), Never> {
-        return Task {
-            do {
-                let spotifyList = await SpotifyManager.shared.check(playlist: list)
-                if  spotifyList == nil {
-                    let createdList = try await SpotifyManager.shared.create(playlist: list)
-                    let _ = try await SpotifyManager.shared.fill(playlist: list, id: createdList.id)
-                    alertMessage = AlertMessage(name: "Success".localized, message: "Your playlist has been saved".localized)
-                } else {
-                    alertMessage = AlertMessage(name: "Error".localized,message: "Playlist already exists".localized)
-                }
-            } catch {
-                    alertMessage = AlertMessage(name: "Error".localized, message:error.localizedDescription)
-            }
-        }
-    }
-
-    fileprivate func shareSpotify() -> Task<(), Never> {
-        return Task {
-            do {
-                let response = await SpotifyManager.shared.check(playlist: list)
-                if let href = response?.externalUrls?.spotify, let url = URL(string: href) {
-                    shareUrl = SharableUrl(url: url)
-                } else {
-                    let playlist = try await SpotifyManager.shared.create(playlist: list)
-                    let _ = try await SpotifyManager.shared.fill(playlist: list, id: playlist.id)
-                    if let href = playlist.externalUrls?.spotify, let url = URL(string: href) {
-                        shareUrl = SharableUrl(url: url)
-                    }
-                }
-            } catch {
-                alertMessage = AlertMessage(name: "Error".localized, message:error.localizedDescription)
-            }
-        }
-    }
-
     var body: some View {
         ZStack {
             Color.background.ignoresSafeArea()
@@ -195,8 +159,6 @@ struct PlaylistView: View {
                     Button(action: {
                         if list.provider == .apple {
                             let _ = shareAppleMusic()
-                        } else {
-                            let _ = shareSpotify()
                         }
                     }, label: {Label("Share the playlist".localized, systemImage: "square.and.arrow.up")})
                 } label: {
@@ -215,8 +177,6 @@ struct PlaylistView: View {
     private func savePlaylist() {
         if list.provider == .apple {
             let _ = saveAppleMusic()
-        } else {
-            let _ = saveSpotify()
         }
     }
 
@@ -243,29 +203,16 @@ struct SongView: View {
     let provider: PlaylistProvider
 
     var imageUrl: URL? {
-        if provider == .apple {
-           return listing.musicSong?.artwork?.url(width: 64, height: 64)
-        } else {
-            return URL(string: listing.spotifySong?.images.first(where: { $0.width == 64 && $0.height == 64})?.url ?? "")
-        }
+        listing.musicSong?.artwork?.url(width: 64, height: 64)
     }
 
     var title: String {
-        if provider == .apple {
-           return listing.musicSong?.title ?? ""
-        } else {
-            return listing.spotifySong?.name ?? ""
-        }
+        listing.musicSong?.title ?? ""
     }
 
     var artist: String {
-        if provider == .apple {
-           return listing.musicSong?.artistName ?? ""
-        } else {
-            return listing.spotifySong?.artist ?? ""
-        }
+        listing.musicSong?.artistName ?? ""
     }
-
 
     var body: some View {
         HStack {

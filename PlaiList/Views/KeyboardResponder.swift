@@ -4,6 +4,7 @@
 //
 //  Created by Bekir AKIN on 19.04.2024.
 //
+import SwiftUI
 
 final class KeyboardResponder: ObservableObject {
     private var notificationCenter: NotificationCenter

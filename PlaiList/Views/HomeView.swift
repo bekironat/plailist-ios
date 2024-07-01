@@ -190,9 +190,6 @@ struct HomeView: View {
                 router.route(to: .playlist(list: model))
             }
         }
-        .onReceive(NotificationCenter.default.publisher(for: SpotifyManager.SpotifyConnectionNotification)) { spotifyNotification in
-            check(notification: spotifyNotification)
-        }
         .onReceive(NotificationCenter.default.publisher(for: OnboardingView.CompletedNotification)) { _ in
 
             demoMode = !UserDefaults.standard.bool(forKey: "DemoModeDone")
@@ -237,21 +234,6 @@ extension HomeView {
         }
         if demoMode {
             startDemo()
-        }
-    }
-
-    func check(notification: Notification) {
-        guard let state = notification.object as? SpotifyConnectionStatus else { return }
-        switch state {
-        case .connected:
-            if let results = viewModel.generativeResult, !self.showList {
-                Task {
-                    await viewModel.searchAndGenerateList(provider: .spotify, result: results)
-                    showList = true
-                }
-            }
-        case .disconnected(let errorMessage):
-            alertMessage = AlertMessage(name: "Spotify Connection Error", message: errorMessage ?? "Spotify app connection can not be verified")
         }
     }
 

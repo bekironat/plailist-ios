@@ -18,8 +18,6 @@ struct PlaylistPreviewView: View {
     @EnvironmentObject var viewModel: ViewModel
     @Binding var showPlaylist: Bool
 
-    let spotifyAvailable = SpotifyManager.shared.isSpotifyAvalaible
-
     fileprivate func continueToAppleMusic() {
         viewModel.stopPlaying()
         provider = .apple
@@ -31,19 +29,6 @@ struct PlaylistPreviewView: View {
             }
         default:
             print("Error")
-        }
-    }
-
-    fileprivate func continueToSpotify() {
-        viewModel.stopPlaying()
-        provider = .spotify
-        if SpotifyManager.shared.isValidToken {
-            Task {
-                await viewModel.searchAndGenerateList(provider: .spotify, result: result)
-                showPlaylist = true
-            }
-        } else {
-            SpotifyManager.shared.authorize()
         }
     }
 
@@ -118,41 +103,6 @@ struct PlaylistPreviewView: View {
         .padding(.vertical, 0)
     }
     
-    @ViewBuilder func spotifyAction() -> some View {
-        Button {
-            continueToSpotify()
-        } label: {
-            HStack {
-                if viewModel.loading , provider == .spotify {
-                    ProgressView()
-                        .tint(.white)
-                        .padding(.leading, 8)
-                }
-                HStack(spacing: 8) {
-                    Spacer()
-                    Image("SpotifyLogo")
-                        .resizable()
-                        .frame(width: 116, height: 34)
-                    Text("playlist")
-                        .foregroundStyle(Color.appText)
-                        .font(.system(size: 18))
-                    Spacer()
-                }
-                .padding()
-            }
-            .background {
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(Color.black)
-                    .frame(height: 48)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 0)
-        }
-        .disabled(viewModel.loading)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 0)
-    }
-    
     @ViewBuilder func saveAction() -> some View {
          Button {
             saveGenerativeResponse()
@@ -185,10 +135,6 @@ struct PlaylistPreviewView: View {
     @ViewBuilder func playlistActions() -> some View {
         VStack(spacing: 0) {
             appleMusicAction()
-
-            if spotifyAvailable {
-                spotifyAction()
-            }
             if !fromSavedSection {
                 saveAction()
                 .disabled(viewModel.loading)

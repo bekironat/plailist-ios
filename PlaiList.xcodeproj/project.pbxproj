@@ -692,7 +692,7 @@
 			repositoryURL = "https://github.com/google/generative-ai-swift";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.4.8;
+				minimumVersion = 0.5.4;
 			};
 		};
 		F0FF674A2B8F4B9700AE0E3C /* XCRemoteSwiftPackageReference "Nuke" */ = {

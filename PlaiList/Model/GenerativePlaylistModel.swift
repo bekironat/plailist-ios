@@ -8,6 +8,10 @@
 import Foundation
 
 struct GenerativePlaylistModel: Codable, Hashable, Identifiable {
+    let title: String
+    let playlist: [PlaylistItem]
+    var prompt: String? = nil
+    var id: UUID = UUID()
     static func == (lhs: GenerativePlaylistModel, rhs: GenerativePlaylistModel) -> Bool {
         lhs.playlist.first == rhs.playlist.first && lhs.title == rhs.title && lhs.playlist.first != nil
     }

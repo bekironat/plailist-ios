@@ -58,14 +58,20 @@ struct SavedPromptsView: View {
                 router.route(to: .playlist(list: model))
             }
         }
-        .onAppear(perform: {
+        .onAppear(
+perform: {
                 responses = CoreDataStack.shared.fetchPlaylists().map { list in
                     let arr = list.items?.compactMap({ item -> PlaylistItem? in
                         guard let item = item as? PlaylistItemEntity else { return nil }
                         return PlaylistItem(artist: item.artist ?? "", song: item.song ?? "", album: item.album ?? "")
                     })  ?? []
                     let playlistId = UUID(uuidString: list.playlistId ?? "") ?? UUID()
-                    return GenerativePlaylistModel(playlist: arr, title: list.title ?? "", prompt: list.prompt ?? "", id: playlistId)
+                    return GenerativePlaylistModel(
+                        title: list.title ?? "",
+                        playlist: arr,
+                        prompt: list.prompt ?? "",
+                        id: playlistId
+                    )
                 }
         })
     }

@@ -243,7 +243,11 @@ class GeminiService: GenerativeAIService {
         do {
             let playlistModel = try JSONDecoder().decode(GenerativePlaylistModel.self, from: data)
             let filtered: [PlaylistItem] = removeDuplicates(from:  playlistModel.playlist)
-            let model = GenerativePlaylistModel(playlist: filtered, title: playlistModel.title, prompt: text)
+            let model = GenerativePlaylistModel(
+                title: playlistModel.title,
+                playlist: filtered,
+                prompt: text
+            )
             return model
         } catch {
             print("Error desc: \(error)")

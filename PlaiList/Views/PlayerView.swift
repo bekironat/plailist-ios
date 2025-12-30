@@ -5,10 +5,10 @@
 //  Created by Bekir AKIN on 23.02.2024.
 //
 
-import SwiftUI
+import Combine
 import MusicKit
 import NukeUI
-import Combine
+import SwiftUI
 
 struct PlayerView: View {
 
@@ -21,16 +21,23 @@ struct PlayerView: View {
     @State private var spotifyObserver: AnyCancellable? = nil
 
     var imageUrl: URL? {
-        guard let playlist = viewModel.playlist, let selected = viewModel.selected else { return nil }
+        guard let playlist = viewModel.playlist, let selected = viewModel.selected else {
+            return nil
+        }
         if playlist.provider == .apple {
             return selected.musicSong?.artwork?.url(width: 256, height: 256)
         } else {
-            return URL(string: selected.spotifySong?.images.first(where: { $0.width == 300 && $0.height == 300})?.url ?? "")
+            return URL(
+                string: selected.spotifySong?.images.first(where: {
+                    $0.width == 300 && $0.height == 300
+                })?.url ?? "")
         }
     }
 
     var title: String {
-        guard let playlist = viewModel.playlist, let selected = viewModel.selected else { return "" }
+        guard let playlist = viewModel.playlist, let selected = viewModel.selected else {
+            return ""
+        }
         if playlist.provider == .apple {
             return selected.musicSong?.title ?? ""
         } else {
@@ -39,7 +46,9 @@ struct PlayerView: View {
     }
 
     var artist: String {
-        guard let playlist = viewModel.playlist, let selected = viewModel.selected else { return "" }
+        guard let playlist = viewModel.playlist, let selected = viewModel.selected else {
+            return ""
+        }
         if playlist.provider == .apple {
             return selected.musicSong?.artistName ?? ""
         } else {
@@ -48,9 +57,11 @@ struct PlayerView: View {
     }
 
     var album: String {
-        guard let playlist = viewModel.playlist, let selected = viewModel.selected else { return "" }
+        guard let playlist = viewModel.playlist, let selected = viewModel.selected else {
+            return ""
+        }
         if playlist.provider == .apple {
-           return selected.musicSong?.albumTitle ?? ""
+            return selected.musicSong?.albumTitle ?? ""
         } else {
             return selected.spotifySong?.album ?? ""
         }
@@ -76,137 +87,138 @@ struct PlayerView: View {
     }
 
     var body: some View {
-            VStack(alignment: .center, spacing: 16) {
-                artwork
-                    .padding(.top, 32)
+        VStack(alignment: .center, spacing: 16) {
+            artwork
+                .padding(.top, 32)
 
-                Text(artist)
-                    .font(.title)
-                    .padding(.top, 1)
-                    .foregroundStyle(.appText)
-                    .fontWeight(.medium)
-                    .multilineTextAlignment(.center)
-
-                Text(title)
-                    .font(.headline)
-                    .fontWeight(.semibold)
-                    .padding(.top, 1)
-                    .foregroundStyle(.appText)
-                    .multilineTextAlignment(.center)
-
-                Text(album)
-                    .font(.headline)
-                    .padding(.top, 1)
-                    .fontWeight(.semibold)
-                    .foregroundStyle(.appText)
-                    .multilineTextAlignment(.center)
-
-                HStack {
-                    Button {
-                        skipPreviousSong()
-                    } label: {
-                        Image(systemName: "backward.end.fill")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 32, height: 32)
-                    }
-
-                    Spacer()
-                    Button {
-                        playPause()
-                    } label: {
-                        Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 32, height: 32)
-                    }
-                    Spacer()
-                    Button {
-                        skipNextSong()
-                    } label: {
-                        Image(systemName: "forward.end.fill")
-                            .resizable()
-                            .clipped()
-                            .scaledToFit()
-                            .frame(width: 32, height: 32)
-                    }
-                }
-                .padding(.horizontal, 40)
+            Text(artist)
+                .font(.title)
                 .padding(.top, 1)
-                .tint(.white)
+                .foregroundStyle(.appText)
+                .fontWeight(.medium)
+                .multilineTextAlignment(.center)
 
-                if viewModel.playlist?.provider == .spotify {
-                    Button {
-                        openOnSpotify()
-                    } label: {
-                        HStack(spacing: 8) {
-                            Spacer()
-                            Text("Play on")
-                                .foregroundStyle(Color.appText)
-                                .font(.system(size: 20, weight: .bold))
-                            Image("SpotifyLogo")
-                                .resizable()
-                                .frame(width: 116 ,height: 34)
-                            Spacer()
-                        }
-                        .background {
-                            RoundedRectangle(cornerRadius: 8)
-                                .fill(Color.black)
-                                .frame(height: 48)
-                        }
-                        .padding()
-                    }
-                    .padding(.bottom, 0)
+            Text(title)
+                .font(.headline)
+                .fontWeight(.semibold)
+                .padding(.top, 1)
+                .foregroundStyle(.appText)
+                .multilineTextAlignment(.center)
+
+            Text(album)
+                .font(.headline)
+                .padding(.top, 1)
+                .fontWeight(.semibold)
+                .foregroundStyle(.appText)
+                .multilineTextAlignment(.center)
+
+            HStack {
+                Button {
+                    skipPreviousSong()
+                } label: {
+                    Image(systemName: "backward.end.fill")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 32, height: 32)
                 }
 
-                ScrollView {
-                    VStack {
-                        ForEach(songs, id: \.item.id) { song in
-                            Button {
-                                selected(song: song)
-                            } label: {
-                                PlayerSongView(listing: song, isPlaying: viewModel.selected == song)
-                            }
-                        }
-                    }
+                Spacer()
+                Button {
+                    playPause()
+                } label: {
+                    Image(systemName: isPlaying ? "pause.fill" : "play.fill")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 32, height: 32)
                 }
-                .padding(.top, 16)
-                .scrollIndicators(.hidden)
+                Spacer()
+                Button {
+                    skipNextSong()
+                } label: {
+                    Image(systemName: "forward.end.fill")
+                        .resizable()
+                        .clipped()
+                        .scaledToFit()
+                        .frame(width: 32, height: 32)
+                }
             }
-            .padding(.horizontal)
-            .padding(.vertical, 8)
-            .background(Color.background)
-            .onAppear(perform: {
-                playerObserver?.cancel()
-                playerObserver = nil
-                songObserver?.cancel()
-                songObserver = nil
-                spotifyObserver?.cancel()
-                spotifyObserver = nil
+            .padding(.horizontal, 40)
+            .padding(.top, 1)
+            .tint(.white)
 
-                playerObserver = AppleMusicManager.shared.playing.sink { playing in
-                    self.isPlaying = playing
+            if viewModel.playlist?.provider == .spotify {
+                Button {
+                    openOnSpotify()
+                } label: {
+                    HStack(spacing: 8) {
+                        Spacer()
+                        Text("Play on")
+                            .foregroundStyle(Color.appText)
+                            .font(.system(size: 20, weight: .bold))
+                        Image("SpotifyLogo")
+                            .resizable()
+                            .frame(width: 116, height: 34)
+                        Spacer()
+                    }
+                    .background {
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(Color.black)
+                            .frame(height: 48)
+                    }
+                    .padding()
                 }
-
-                songObserver = AppleMusicManager.shared.playingSong.sink { song in
-                    guard let song else { return }
-                    viewModel.changed(song)
-                }
-
-                loadTracks()
-            })
-            .onDisappear{
-                playerObserver?.cancel()
-                playerObserver = nil
-                songObserver?.cancel()
-                songObserver = nil
-                spotifyObserver?.cancel()
-                spotifyObserver = nil
+                .padding(.bottom, 0)
             }
+
+            ScrollView {
+                VStack {
+                    ForEach(songs, id: \.item.id) { song in
+                        Button {
+                            selected(song: song)
+                        } label: {
+                            PlayerSongView(listing: song, isPlaying: viewModel.selected == song)
+                        }
+                    }
+                }
+            }
+            .padding(.top, 16)
+            .scrollIndicators(.hidden)
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 8)
+        .padding(.vertical, 8)
+        .onAppear(perform: {
+            playerObserver?.cancel()
+            playerObserver = nil
+            songObserver?.cancel()
+            songObserver = nil
+            spotifyObserver?.cancel()
+            spotifyObserver = nil
+
+            playerObserver = AppleMusicManager.shared.playing.sink { playing in
+                self.isPlaying = playing
+            }
+
+            songObserver = AppleMusicManager.shared.playingSong.sink { song in
+                guard let song else { return }
+                viewModel.changed(song)
+            }
+
+            loadTracks()
+        })
+        .onDisappear {
+            playerObserver?.cancel()
+            playerObserver = nil
+            songObserver?.cancel()
+            songObserver = nil
+            spotifyObserver?.cancel()
+            spotifyObserver = nil
+        }
     }
 
     private func openOnSpotify() {
-        guard let uri = viewModel.selected?.spotifySong?.uri, let spotifyUrl = URL(string: uri) else { return }
+        guard let uri = viewModel.selected?.spotifySong?.uri, let spotifyUrl = URL(string: uri)
+        else { return }
         openUrl(spotifyUrl)
     }
 
@@ -247,7 +259,7 @@ struct PlayerView: View {
     }
 
     private func play() async throws {
-        guard let playlist = viewModel.playlist, let _ = viewModel.selected else { return }
+        guard let playlist = viewModel.playlist, viewModel.selected != nil else { return }
         if playlist.provider == .apple {
             try await AppleMusicManager.shared.play()
         }

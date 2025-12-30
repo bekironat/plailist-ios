@@ -5,10 +5,10 @@
 //  Created by Bekir AKIN on 26.03.2024.
 //
 
-import SwiftUI
-import NukeUI
 import Combine
 import MusicKit
+import NukeUI
+import SwiftUI
 
 struct MiniPlayer: View {
 
@@ -66,9 +66,12 @@ struct MiniPlayer: View {
                     .padding(6)
                     .frame(width: 36, height: 36)
             }
-        } 
-        .padding()
-        .background(Color.appPrimary)
+        }
+        .padding(12)
+        .background(.ultraThinMaterial)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .shadow(color: .black.opacity(0.1), radius: 10, x: 0, y: 5)
+        .padding(.horizontal)
         .onTapGesture {
             viewModel.showPlayer = true
         }

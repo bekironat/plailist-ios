@@ -12,7 +12,7 @@ enum MessageDirection {
     case right
 }
 
-struct ChatContainerView<V:View>: View {
+struct ChatContainerView<V: View>: View {
     @EnvironmentObject var viewModel: ViewModel
     let direction: MessageDirection
     let content: () -> V
@@ -26,54 +26,61 @@ struct ChatContainerView<V:View>: View {
             Image(systemName: "person.fill")
                 .resizable()
                 .foregroundStyle(Color.appText)
-            .scaledToFit()
+                .scaledToFit()
         }
     }
 
     var body: some View {
-            HStack {
-                if direction == .right {
-                    Spacer()
-                    if viewModel.loading  {
-                        ProgressView()
-                            .tint(.white)
-                            .padding(.top, 0)
-                            .padding(.trailing, 8)
-                            .padding(.bottom, 10)
-                    }
-                }
-                VStack(alignment: direction == .left ? .leading : .trailing) {
-                    content()
-                        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.white, lineWidth: 1))
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
-
-                    sender
-                        .frame(width: 24, height: 24)
-                        .clipShape(/*@START_MENU_TOKEN@*/Circle()/*@END_MENU_TOKEN@*/)
-                        .overlay(/*@START_MENU_TOKEN@*/Circle()/*@END_MENU_TOKEN@*/.stroke(Color.white, lineWidth: 1))
-                }
-                if direction == .left {
-                    Spacer()
+        HStack {
+            if direction == .right {
+                Spacer()
+                if viewModel.loading {
+                    ProgressView()
+                        .tint(.white)
+                        .padding(.top, 0)
+                        .padding(.trailing, 8)
+                        .padding(.bottom, 10)
                 }
             }
-            .padding(16)
+            VStack(alignment: direction == .left ? .leading : .trailing) {
+                content()
+                    .background(Color.background)
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
+
+                sender
+                    .frame(width: 24, height: 24)
+                    .clipShape( /*@START_MENU_TOKEN@*/Circle() /*@END_MENU_TOKEN@*/)
+                    .overlay( /*@START_MENU_TOKEN@*/
+                        Circle() /*@END_MENU_TOKEN@*/.stroke(Color.white, lineWidth: 1))
+            }
+            if direction == .left {
+                Spacer()
+            }
+        }
+        .padding(16)
     }
 }
 
 #Preview {
     ScrollView {
         VStack {
-            ChatContainerView(direction: .left, content: {
-                Text("Hello, World! Hello, World! Hello, World! Hello, World! Hello, World! Hello, World!")
+            ChatContainerView(
+                direction: .left,
+                content: {
+                    Text(
+                        "Hello, World! Hello, World! Hello, World! Hello, World! Hello, World! Hello, World!"
+                    )
                     .foregroundStyle(Color.appText)
                     .padding()
-            })
+                })
 
-            ChatContainerView(direction: .right, content: {
-                Text("Hello, World!")
-                    .foregroundStyle(Color.appText)
-                    .padding()
-            })
+            ChatContainerView(
+                direction: .right,
+                content: {
+                    Text("Hello, World!")
+                        .foregroundStyle(Color.appText)
+                        .padding()
+                })
         }
     }
     .background(Color.background)

@@ -172,7 +172,7 @@ class GeminiService: GenerativeAIService {
         model = GenerativeModel(
             //name: "gemini-1.0-pro-001",
             //name: "gemini-1.5-pro-latest",
-            name: "gemini-1.5-flash-latest",
+            name: "gemini-2.5-flash",
             apiKey: apiKey,
             generationConfig: config,
             safetySettings: [

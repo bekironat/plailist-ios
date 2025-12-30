@@ -5,9 +5,9 @@
 //  Created by Bekir AKIN on 15.02.2024.
 //
 
-import SwiftUI
-import GoogleGenerativeAI
 import AppTrackingTransparency
+import GoogleGenerativeAI
+import SwiftUI
 
 struct HomeView: View {
     @State var promptText: String = ""
@@ -24,78 +24,85 @@ struct HomeView: View {
     @State var showPromptTooltip: Bool = false
 
     fileprivate func chatPrompt() -> some View {
-        return HStack {
-            TextField("",
-                      text: $promptText,
-                      prompt: Text("Write something like \"Road trip rock songs\"".localized).foregroundColor(.appSecondary),
-                      axis: .vertical)
+        return HStack(spacing: 12) {
+            TextField(
+                "Write something like \"Road trip rock songs\"".localized,
+                text: $promptText,
+                axis: .vertical
+            )
             .focused($isFocused)
-            .font(.callout)
-            .foregroundStyle(.appPrimary)
+            .font(.body)
             .multilineTextAlignment(.leading)
             .lineLimit(10)
-            .disabled( demoMode || viewModel.loading)
-            .padding()
+            .disabled(demoMode || viewModel.loading)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .background(Color(uiColor: .systemFill))
+            .clipShape(RoundedRectangle(cornerRadius: 24))
             .overlay(content: {
                 if showPromptTooltip {
-                    ToolTipView(message: "Enter your playlist description as detailed as possible for more precision",
-                                 tipDirection: .bottom){
-                                showPromptTooltip = false
-                        }
-                        .frame(width:280, height: 120)
-                        .offset(y: -180)
+                    ToolTipView(
+                        message:
+                            "Enter your playlist description as detailed as possible for more precision",
+                        tipDirection: .bottom
+                    ) {
+                        showPromptTooltip = false
+                    }
+                    .frame(width: 280, height: 120)
+                    .offset(y: -100)
                 }
             })
             .onSubmit {
                 requestPlaylist()
             }
-            Spacer()
-            Button(action: {
-                requestPlaylist()
-            }, label: {
-                ZStack {
-                    Image(systemName: "paperplane.fill")
-                        .tint(.white)
-                        .frame(width: 30, height: 30)
-                    if viewModel.loading {
-                        ProgressView()
-                            .tint(.white)
-                            .padding(4)
+
+            Button(
+                action: {
+                    requestPlaylist()
+                },
+                label: {
+                    ZStack {
+                        Image(systemName: "arrow.up.circle.fill")
+                            .resizable()
+                            .symbolRenderingMode(.hierarchical)
+                            .foregroundStyle(.blue)
+                            .frame(width: 32, height: 32)
+                        if viewModel.loading {
+                            ProgressView()
+                                .tint(.blue)
+                                .padding(4)
+                        }
                     }
                 }
-            })
-            .padding(4)
+            )
             .disabled(viewModel.loading)
-            .background(Circle().fill(Color.appPrimary))
-            .padding(8)
-        }
-        .background {
-            RoundedRectangle(cornerSize: CGSize(width: 20, height: 30))
-                .fill(Color.promptBackground)
         }
         .padding()
+        .background(.ultraThinMaterial)
     }
 
     @ViewBuilder fileprivate func chatScreen() -> some View {
         ForEach(chat, id: \.id) { message in
-            switch(message.type) {
+            switch message.type {
             case .error:
                 ChatContainerView(direction: .left) {
                     Text(message.text)
-                        .font(.system(size: 13,weight: .semibold))
+                        .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(Color.appText)
                         .padding(16)
-                        .background(RoundedRectangle(cornerSize: CGSize(width: 10, height: 10))
-                            .fill(Color.error))
+                        .background(
+                            RoundedRectangle(cornerSize: CGSize(width: 10, height: 10))
+                                .fill(Color.error)
+                        )
                         .tag(message.id)
                 }
             case .text:
                 ChatContainerView(direction: message.origin == .system ? .left : .right) {
-                        Text(message.text)
-                            .font(.system(size: 13,weight: .semibold))
-                            .foregroundStyle(Color.appText)
-                            .padding()
-                            .tag(message.id)
+                    Text(message.text)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Color.appText)
+                        .padding()
+                        .tag(message.id)
                 }
             case .result:
                 if let playlist = message.result {
@@ -113,41 +120,19 @@ struct HomeView: View {
             demoMode = false
             promptText = ""
             chat.removeAll()
-            UserDefaults.standard.set(true,forKey: "DemoModeDone")
+            UserDefaults.standard.set(true, forKey: "DemoModeDone")
             UserDefaults.standard.synchronize()
         }
     }
-    
+
     var body: some View {
         ZStack {
-            VStack(spacing: 0) {
-                ZStack {
-                    Image("logo")
-                        .resizable()
-                        .frame(width: 200, height: 200)
-                        .clipShape(RoundedRectangle(cornerRadius: 20))
-                        .blur(radius: 8)
-                    Color.background
-                        .frame(width: 180, height: 180)
-                        .clipShape(RoundedRectangle(cornerRadius: 20))
-                        .opacity(0.6)
-                        .blur(radius: 8)
-                    Image("logo")
-                        .resizable()
-                        .frame(width: 160, height: 160)
-                        .clipShape(RoundedRectangle(cornerRadius: 20))
-                        .opacity(0.6)
-                }
-                .padding()
-                Spacer()
-            }
 
             VStack {
                 if demoMode {
                     Button {
                         stopDemo()
-                    }
-                    label: {
+                    } label: {
                         Label("Demo Mode".localized, systemImage: "xmark")
                             .font(.headline)
                             .foregroundStyle(Color.appText)
@@ -160,7 +145,7 @@ struct HomeView: View {
                 ScrollViewReader { proxy in
                     ScrollView {
                         VStack {
-                            Spacer(minLength: 200)
+                            Spacer()
                             ChatContainerView(direction: .left) {
                                 Text("Tell us what do you want to listen?".localized)
                                     .font(.headline)
@@ -190,7 +175,8 @@ struct HomeView: View {
                 router.route(to: .playlist(list: model))
             }
         }
-        .onReceive(NotificationCenter.default.publisher(for: OnboardingView.CompletedNotification)) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: OnboardingView.CompletedNotification))
+        { _ in
 
             demoMode = !UserDefaults.standard.bool(forKey: "DemoModeDone")
             if demoMode {
@@ -198,15 +184,18 @@ struct HomeView: View {
             }
         }
         .alert(item: $alertMessage) { item in
-            Alert(title: Text(item.name), message: Text(item.message), dismissButton: .cancel(Text("OK")))
+            Alert(
+                title: Text(item.name), message: Text(item.message),
+                dismissButton: .cancel(Text("OK")))
         }
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
-                Button(action: {
-                    demoMode = true
-                    startDemo()
-                    
-                }, label: { Label("Help".localized, systemImage: "questionmark.circle") })
+                Button(
+                    action: {
+                        demoMode = true
+                        startDemo()
+
+                    }, label: { Label("Help".localized, systemImage: "questionmark.circle") })
             }
         }
     }
@@ -216,14 +205,16 @@ extension HomeView {
 
     func onViewAppear() {
         viewModel.stopPlaying()
-        let onBoardingCompleted = UserDefaults.standard.bool(forKey:"DidShowOnboarding")
+        let onBoardingCompleted = UserDefaults.standard.bool(forKey: "DidShowOnboarding")
         if onBoardingCompleted {
             demoMode = !UserDefaults.standard.bool(forKey: "DemoModeDone")
         }
         Task {
             let center = UNUserNotificationCenter.current()
             let status = await center.notificationSettings().authorizationStatus
-            if ATTrackingManager.trackingAuthorizationStatus != .notDetermined && status == .notDetermined {
+            if ATTrackingManager.trackingAuthorizationStatus != .notDetermined
+                && status == .notDetermined
+            {
                 let authOptions: UNAuthorizationOptions = [.alert, .badge, .sound]
                 do {
                     let _ = try await center.requestAuthorization(options: authOptions)
@@ -242,8 +233,8 @@ extension HomeView {
             showPromptTooltip = true
             try? await Task.sleep(nanoseconds: 1_000_000_000)
             let entryText = """
-         I'm putting together a playlist for a summer road trip with friends. We want a mix of upbeat songs with good vibes to sing along to, but also some chill tunes for scenic drives. We're big fans of pop and classic rock, but open to some new discoveries too!
-        """
+                 I'm putting together a playlist for a summer road trip with friends. We want a mix of upbeat songs with good vibes to sing along to, but also some chill tunes for scenic drives. We're big fans of pop and classic rock, but open to some new discoveries too!
+                """
             for char in entryText {
                 if demoMode {
                     promptText += String(char)
@@ -267,68 +258,70 @@ extension HomeView {
         viewModel.loading = true
         Task {
             let json = """
-        {
-            "title": "Summer Road Trip Tunes",
-            "playlist": [
                 {
-                    "song": "Sweet Caroline",
-                    "album": "Neil Diamond's Greatest Hits",
-                    "artist": "Neil Diamond"
-                },
-                {
-                    "song": "Livin' on a Prayer",
-                    "album": "Slippery When Wet",
-                    "artist": "Bon Jovi"
-                },
-                {
-                    "song": "Take On Me",
-                    "album": "Hunting High and Low",
-                    "artist": "a-ha"
-                },
-                {
-                    "song": "Walking on Sunshine",
-                    "album": "Walking on Sunshine",
-                    "artist": "Katrina & The Waves"
-                },
-                {
-                    "song": "California Dreamin'",
-                    "album": "Evergreen",
-                    "artist": "The Mamas & the Papas"
-                },
-                {
-                    "song": "Can't Stop the Feeling!",
-                    "album": "Trolls",
-                    "artist": "Justin Timberlake"
-                },
-                {
-                    "song": "Happy",
-                    "album": "Despicable Me 2",
-                    "artist": "Pharrell Williams"
-                },
-                {
-                    "song": "Don't Stop Me Now",
-                    "album": "Jazz",
-                    "artist": "Queen"
-                },
-                {
-                    "song": "Good Riddance (Time of Your Life)",
-                    "album": "Dookie",
-                    "artist": "Green Day"
-                },
-                {
-                    "song": "The Scientist",
-                    "album": "A Rush of Blood to the Head",
-                    "artist": "Coldplay"
-                },
-                {
-                    "song": "Roar",
-                    "album": "Prism",
-                    "artist": "Katy Perry"
+                    "title": "Summer Road Trip Tunes",
+                    "playlist": [
+                        {
+                            "song": "Sweet Caroline",
+                            "album": "Neil Diamond's Greatest Hits",
+                            "artist": "Neil Diamond"
+                        },
+                        {
+                            "song": "Livin' on a Prayer",
+                            "album": "Slippery When Wet",
+                            "artist": "Bon Jovi"
+                        },
+                        {
+                            "song": "Take On Me",
+                            "album": "Hunting High and Low",
+                            "artist": "a-ha"
+                        },
+                        {
+                            "song": "Walking on Sunshine",
+                            "album": "Walking on Sunshine",
+                            "artist": "Katrina & The Waves"
+                        },
+                        {
+                            "song": "California Dreamin'",
+                            "album": "Evergreen",
+                            "artist": "The Mamas & the Papas"
+                        },
+                        {
+                            "song": "Can't Stop the Feeling!",
+                            "album": "Trolls",
+                            "artist": "Justin Timberlake"
+                        },
+                        {
+                            "song": "Happy",
+                            "album": "Despicable Me 2",
+                            "artist": "Pharrell Williams"
+                        },
+                        {
+                            "song": "Don't Stop Me Now",
+                            "album": "Jazz",
+                            "artist": "Queen"
+                        },
+                        {
+                            "song": "Good Riddance (Time of Your Life)",
+                            "album": "Dookie",
+                            "artist": "Green Day"
+                        },
+                        {
+                            "song": "The Scientist",
+                            "album": "A Rush of Blood to the Head",
+                            "artist": "Coldplay"
+                        },
+                        {
+                            "song": "Roar",
+                            "album": "Prism",
+                            "artist": "Katy Perry"
+                        }
+                    ]
                 }
-            ]
-        }
-        """
-            guard let data = json.data(using: .utf8) else { throw GenerativeAIServiceError.responseEmpty }
+                """
+            guard let data = json.data(using: .utf8) else {
+                throw GenerativeAIServiceError.responseEmpty
+            }
             do {
                 let results = try JSONDecoder().decode(GenerativePlaylistModel.self, from: data)
                 try await Task.sleep(nanoseconds: 2_500_000_000)
@@ -337,8 +330,7 @@ extension HomeView {
                     chat.append(ChatMessage(origin: .system, type: .result, result: results))
                 }
                 viewModel.loading = false
-            }
-            catch {
+            } catch {
                 viewModel.loading = false
             }
         }
@@ -369,7 +361,9 @@ extension HomeView {
                 if let err = error as? GenerateContentError {
                     switch err {
                     case .promptBlocked(_):
-                        errorText = "AI thinks that The playlist you asked for has harmful content.".localized
+                        errorText =
+                            "AI thinks that The playlist you asked for has harmful content."
+                            .localized
                     case .unsupportedUserLocation:
                         errorText = "Your location is not available for AI services.".localized
                     case .internalError(_):
@@ -394,4 +388,3 @@ extension HomeView {
     HomeView()
         .environmentObject(ViewModel())
 }
-

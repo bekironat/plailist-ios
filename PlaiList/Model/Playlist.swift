@@ -49,6 +49,17 @@ struct Playlist: Hashable {
 
 }
 
+struct YouTubeVideo: Codable, Hashable {
+    let id: String
+    let title: String
+    let channelTitle: String
+    let thumbnail: String
+
+    static func == (lhs: YouTubeVideo, rhs: YouTubeVideo) -> Bool {
+        lhs.id == rhs.id
+    }
+}
+
 struct PlaylistSong: Hashable, Identifiable {
     static func == (lhs: PlaylistSong, rhs: PlaylistSong) -> Bool {
         lhs.id == rhs.id
@@ -59,4 +70,5 @@ struct PlaylistSong: Hashable, Identifiable {
     let item: PlaylistItem
     let musicSong: AppleSong?
     let spotifySong: SpotifySong?
+    let youtubeVideo: YouTubeVideo?
 }

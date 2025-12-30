@@ -82,7 +82,12 @@ class AppleMusicManager {
         var searchRequest = MusicCatalogSearchRequest(term: searchTerm, types: [Song.self])
         searchRequest.limit = 1
         let searchResponse = try await searchRequest.response()
-        return PlaylistSong(item: item, musicSong: searchResponse.songs.first, spotifySong: nil)
+        return PlaylistSong(
+            item: item,
+            musicSong: searchResponse.songs.first,
+            spotifySong: nil,
+            youtubeVideo: nil
+        )
     }
 
     func queueItemChanged(_ playlist: Playlist) {

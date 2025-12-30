@@ -13,17 +13,24 @@ struct PreviewData {
                                  album: "Trash Metal")
 
     static let list = [blackened, blackened, blackened, blackened, blackened, blackened, blackened] + [blackened, blackened, blackened, blackened, blackened, blackened, blackened]
-    static let playlistSongList = [PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil),
-                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil),
-                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil),
-                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil),
-                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil),
-                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil),
-                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil),
-                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil),
-                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil),
-                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil),
-                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil)]
+    static let playlistSongList = [
+        PlaylistSong(
+            item: blackened,
+            musicSong: nil,
+            spotifySong: nil,
+            youtubeVideo: nil
+        ),
+                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil,  youtubeVideo: nil),
+                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil,   youtubeVideo: nil),
+                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil,  youtubeVideo: nil),
+                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil,   youtubeVideo: nil),
+                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil,  youtubeVideo: nil),
+                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil,  youtubeVideo: nil),
+                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil,   youtubeVideo: nil),
+                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil,   youtubeVideo: nil),
+                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil,  youtubeVideo: nil),
+                                   PlaylistSong(item: blackened, musicSong: nil, spotifySong: nil,  youtubeVideo: nil)
+]
 
 
     static let playlist = Playlist(title: "Nice One", provider: .apple, prompt: "Metallica songs", songs: playlistSongList)

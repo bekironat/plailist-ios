@@ -21,15 +21,20 @@ struct MiniPlayer: View {
     @EnvironmentObject var viewModel: ViewModel
 
     var imageUrl: URL? {
-        selected?.musicSong?.artwork?.url(width: 256, height: 256)
+        if let musicSong = selected?.musicSong {
+            return musicSong.artwork?.url(width: 256, height: 256)
+        } else if let youtubeVideo = selected?.youtubeVideo {
+            return URL(string: youtubeVideo.thumbnail)
+        }
+        return nil
     }
 
     var title: String {
-        selected?.musicSong?.title ?? ""
+        selected?.musicSong?.title ?? selected?.youtubeVideo?.title ?? ""
     }
 
     var artist: String {
-        selected?.musicSong?.artistName ?? ""
+        selected?.musicSong?.artistName ?? selected?.youtubeVideo?.channelTitle ?? ""
     }
 
     var album: String {
@@ -111,6 +116,11 @@ struct MiniPlayer: View {
         guard let playlist = viewModel.playlist else { return }
         if playlist.provider == .apple {
             try await AppleMusicManager.shared.play()
+        } else if playlist.provider == .youtube {
+            guard let selected = selected, let videoId = selected.youtubeVideo?.id,
+                let url = URL(string: "https://www.youtube.com/watch?v=\(videoId)")
+            else { return }
+            await UIApplication.shared.open(url)
         }
     }
 }

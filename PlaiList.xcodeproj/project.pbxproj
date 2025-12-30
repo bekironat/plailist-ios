@@ -54,6 +54,7 @@
 		F0CC4BA72BD2DC1600F98EAC /* ChatMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CC4BA62BD2DC1600F98EAC /* ChatMessage.swift */; };
 		F0CC4BC32BD3097A00F98EAC /* KeyboardResponder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CC4BC22BD3097A00F98EAC /* KeyboardResponder.swift */; };
 		F0CC4BC52BD6999300F98EAC /* FirebaseAnalytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CC4BC42BD6999300F98EAC /* FirebaseAnalytics.swift */; };
+		F0CF54962F03CE3F004A6203 /* YouTubeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CF54952F03CE3F004A6203 /* YouTubeManager.swift */; };
 		F0D4F1742BE2101300BFECAE /* AdSupport.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F0D4F1732BE2101300BFECAE /* AdSupport.framework */; };
 		F0D4F1762BE2102200BFECAE /* AppTrackingTransparency.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F0D4F1752BE2102200BFECAE /* AppTrackingTransparency.framework */; };
 		F0D816672BAC8C70001648FE /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0D816662BAC8C70001648FE /* OnboardingView.swift */; };
@@ -115,6 +116,7 @@
 		F0CC4BA62BD2DC1600F98EAC /* ChatMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatMessage.swift; sourceTree = "<group>"; };
 		F0CC4BC22BD3097A00F98EAC /* KeyboardResponder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardResponder.swift; sourceTree = "<group>"; };
 		F0CC4BC42BD6999300F98EAC /* FirebaseAnalytics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseAnalytics.swift; sourceTree = "<group>"; };
+		F0CF54952F03CE3F004A6203 /* YouTubeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeManager.swift; sourceTree = "<group>"; };
 		F0D0559C2B9A054A00467BB4 /* Plailist-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Plailist-Bridging-Header.h"; sourceTree = "<group>"; };
 		F0D4F1732BE2101300BFECAE /* AdSupport.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AdSupport.framework; path = System/Library/Frameworks/AdSupport.framework; sourceTree = SDKROOT; };
 		F0D4F1752BE2102200BFECAE /* AppTrackingTransparency.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppTrackingTransparency.framework; path = System/Library/Frameworks/AppTrackingTransparency.framework; sourceTree = SDKROOT; };
@@ -186,6 +188,7 @@
 		F077F2BC2B7E53F1001099AC /* PlaiList */ = {
 			isa = PBXGroup;
 			children = (
+				F0CF54952F03CE3F004A6203 /* YouTubeManager.swift */,
 				F0C3BE082C0E4B89004063AC /* Utility */,
 				F03CCB672BBC441F00346007 /* Localizable */,
 				F0D816652BAC8C4E001648FE /* OnBoarding */,
@@ -409,6 +412,7 @@
 				F01037DD2BB34F8D00DA86FA /* ViewModel.swift in Sources */,
 				F01037D92BB323AE00DA86FA /* MiniPlayer.swift in Sources */,
 				F03CCB702BBC513D00346007 /* DateOperations.swift in Sources */,
+				F0CF54962F03CE3F004A6203 /* YouTubeManager.swift in Sources */,
 				F0829B0D2B88A32F001956B2 /* DeviceMetrics.swift in Sources */,
 				F0829B112B88A91B001956B2 /* ContentView.swift in Sources */,
 				F0C3BE0D2C0E4BDF004063AC /* DataModel.xcdatamodeld in Sources */,

@@ -26,6 +26,8 @@ struct PlayerView: View {
         }
         if playlist.provider == .apple {
             return selected.musicSong?.artwork?.url(width: 256, height: 256)
+        } else if playlist.provider == .youtube {
+            return URL(string: selected.youtubeVideo?.thumbnail ?? "")
         } else {
             return URL(
                 string: selected.spotifySong?.images.first(where: {
@@ -40,6 +42,8 @@ struct PlayerView: View {
         }
         if playlist.provider == .apple {
             return selected.musicSong?.title ?? ""
+        } else if playlist.provider == .youtube {
+            return selected.youtubeVideo?.title ?? ""
         } else {
             return selected.spotifySong?.name ?? ""
         }
@@ -51,6 +55,8 @@ struct PlayerView: View {
         }
         if playlist.provider == .apple {
             return selected.musicSong?.artistName ?? ""
+        } else if playlist.provider == .youtube {
+            return selected.youtubeVideo?.channelTitle ?? ""
         } else {
             return selected.spotifySong?.artist ?? ""
         }
@@ -62,6 +68,8 @@ struct PlayerView: View {
         }
         if playlist.provider == .apple {
             return selected.musicSong?.albumTitle ?? ""
+        } else if playlist.provider == .youtube {
+            return ""
         } else {
             return selected.spotifySong?.album ?? ""
         }
@@ -72,7 +80,13 @@ struct PlayerView: View {
     }
 
     @ViewBuilder var artwork: some View {
-        if viewModel.playlist?.provider != .spotify {
+        if viewModel.playlist?.provider == .apple {
+            AppImageView(imageUrl: imageUrl)
+                .scaledToFit()
+                .clipped()
+                .frame(width: 256, height: 256)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+        } else if viewModel.playlist?.provider == .youtube {
             AppImageView(imageUrl: imageUrl)
                 .scaledToFit()
                 .clipped()
@@ -259,9 +273,14 @@ struct PlayerView: View {
     }
 
     private func play() async throws {
-        guard let playlist = viewModel.playlist, viewModel.selected != nil else { return }
+        guard let playlist = viewModel.playlist, let selected = viewModel.selected else { return }
         if playlist.provider == .apple {
             try await AppleMusicManager.shared.play()
+        } else if playlist.provider == .youtube {
+            guard let videoId = selected.youtubeVideo?.id,
+                let url = URL(string: "https://www.youtube.com/watch?v=\(videoId)")
+            else { return }
+            openUrl(url)
         }
     }
 

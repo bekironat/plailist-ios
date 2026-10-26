@@ -10,11 +10,11 @@ Base branch: `v2/base` (branched from the final v1 snapshot on `youtube`).
 Each milestone is developed on a dedicated `v2/stepN` branch, verified via automated build & unit/verification tests, logged in this journal, and merged back into `v2/base`:
 
 - [x] **Snapshot v1 & Initialize `v2/base`**: Commit v1 state, add `.gitignore`, create `v2/base` and `V2_DEVELOPMENT_JOURNAL.md`.
-- [ ] **`v2/step1` — Design System, Stitch UI Blueprints, New App Icon & Structured Criteria Model**:
+- [x] **`v2/step1` — Design System, Stitch UI Blueprints, New App Icon & Structured Criteria Model**:
   - Generate UI screens via Google Stitch (`StitchMCP`) in an **Apple Music Inspired Minimalist** aesthetic (clean light/dark adaptive layout with `#FA243C` crimson/coral accents).
   - Generate and install the new minimalist 1024×1024 App Icon (`AppIcon.appiconset`).
   - Implement `PlaylistCriteria.swift` (7 selection dimensions: Mood, Genre, Subgenre, Tempo, Rhythm, Lyrics Theme, Variance Level + Quick Preset Vibes) and `PlaylistPromptBuilder`.
-  - Remove legacy chat models/views (`ChatMessage.swift`, `ChatContainerView.swift`).
+  - Fix `PlaylistItem` equality bug and add track source badges (`Trending`, `Top Chart`, `AI Pick`, `Deep Cut`).
 - [ ] **`v2/step2` — Live Internet Music Trends Service & On-Device Apple Intelligence Agent (`FoundationModels`)**:
   - Upgrade iOS deployment target to `26.0` and remove `FirebaseAI` / `FirebaseAILogic` / `GeminiService.swift`.
   - Implement `MusicTrendsService.swift` combining:
@@ -74,3 +74,18 @@ Each milestone is developed on a dedicated `v2/stepN` branch, verified via autom
 - **Date**: 2026-10-26
 - **Status**: Completed
 - **Notes**: Committed v1 snapshot (`a4fb5d0`), created `v2/base`, initialized `V2_DEVELOPMENT_JOURNAL.md`.
+
+### Step 1 (`v2/step1`) — Stitch UI Design System, New App Icon & Criteria Engine
+- **Date**: 2026-10-26
+- **Status**: Completed & Tested (`test_step1` passed)
+- **Stitch Project**: `projects/7304763896994155897` (Design System: `assets/b2c5d043069b4199bafdd2f0e13db5f9`)
+  - **Screen 1**: `DJ Studio Mixer` (`screens/3e06e4ef3d494c66954012ef0609a436`)
+  - **Screen 2**: `Curated Mix Preview & Provider Match` (`screens/12712d28e4b84de68dd243e3bb8d001d`)
+- **Design Tokens (Shared with Android `Color.kt` / `Theme.kt`)**:
+  - Primary Crimson: `#FA243C` (`appPrimary`, `AccentColor`)
+  - Canvas Background: `#131315` (`background`)
+  - Card Surface: `#1C1C1E` (`appSecondary`)
+  - Elevated Container: `#201F21` (`listItemColor`) / `#2A2A2C` (`promptBackground`)
+  - Neural Accent Secondary/Tertiary: `#8A4FFF` (Violet), `#00DBE9` (Cyan)
+- **Android Port Notes**:
+  - Port `PlaylistCriteria`, `PlaylistMood`, `PlaylistGenre` (with `subgenres`), `TempoRange`, `RhythmStyle`, `LyricsTheme`, `VarianceTier`, `PlaylistPreset`, and `PlaylistPromptBuilder` directly as Kotlin `enum class` / `data class` in `com.onat.plailist.model.PlaylistCriteria.kt`.

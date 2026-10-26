@@ -36,6 +36,7 @@
 		F077F2CC2B7E8416001099AC /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = F077F2CB2B7E8416001099AC /* GoogleService-Info.plist */; };
 		F0829B042B87C141001956B2 /* GeminiService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0829B032B87C141001956B2 /* GeminiService.swift */; };
 		F0829B072B87CA03001956B2 /* GenerativePlaylistModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0829B062B87CA03001956B2 /* GenerativePlaylistModel.swift */; };
+		F0829B212B87CA03001956B2 /* PlaylistCriteria.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0829B202B87CA03001956B2 /* PlaylistCriteria.swift */; };
 		F0829B092B87DACB001956B2 /* EnvironmentExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0829B082B87DACB001956B2 /* EnvironmentExtensions.swift */; };
 		F0829B0B2B87DBA9001956B2 /* NavigationRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0829B0A2B87DBA9001956B2 /* NavigationRouter.swift */; };
 		F0829B0D2B88A32F001956B2 /* DeviceMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0829B0C2B88A32F001956B2 /* DeviceMetrics.swift */; };
@@ -99,6 +100,7 @@
 		F077F2CB2B7E8416001099AC /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		F0829B032B87C141001956B2 /* GeminiService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiService.swift; sourceTree = "<group>"; };
 		F0829B062B87CA03001956B2 /* GenerativePlaylistModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenerativePlaylistModel.swift; sourceTree = "<group>"; };
+		F0829B202B87CA03001956B2 /* PlaylistCriteria.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistCriteria.swift; sourceTree = "<group>"; };
 		F0829B082B87DACB001956B2 /* EnvironmentExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnvironmentExtensions.swift; sourceTree = "<group>"; };
 		F0829B0A2B87DBA9001956B2 /* NavigationRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationRouter.swift; sourceTree = "<group>"; };
 		F0829B0C2B88A32F001956B2 /* DeviceMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceMetrics.swift; sourceTree = "<group>"; };
@@ -251,6 +253,7 @@
 			isa = PBXGroup;
 			children = (
 				F0829B062B87CA03001956B2 /* GenerativePlaylistModel.swift */,
+				F0829B202B87CA03001956B2 /* PlaylistCriteria.swift */,
 				F0829B0E2B88A4C0001956B2 /* Playlist.swift */,
 				F0834A622BA0B01700BAD6CC /* AlertMessage.swift */,
 				F01037DC2BB34F8D00DA86FA /* ViewModel.swift */,
@@ -415,6 +418,7 @@
 				F0829B172B88C593001956B2 /* PreviewData.swift in Sources */,
 				F0CC4BC32BD3097A00F98EAC /* KeyboardResponder.swift in Sources */,
 				F0829B072B87CA03001956B2 /* GenerativePlaylistModel.swift in Sources */,
+				F0829B212B87CA03001956B2 /* PlaylistCriteria.swift in Sources */,
 				F0829B042B87C141001956B2 /* GeminiService.swift in Sources */,
 				F0D8166B2BAC8C70001648FE /* YouTubePlayerView.swift in Sources */,
 				F077F2BE2B7E53F1001099AC /* PlaiListApp.swift in Sources */,

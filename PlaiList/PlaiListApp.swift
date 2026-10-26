@@ -20,7 +20,7 @@ struct PlaiListApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .environment(\.geminiService, GeminiService())
+                .environment(\.aiService, AppleIntelligenceService())
                 .environment(\.metrics, deviceMetrics)
                 .environment(\.router, router)
         }

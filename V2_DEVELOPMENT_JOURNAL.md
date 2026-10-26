@@ -31,6 +31,9 @@ Each milestone is developed on a dedicated `v2/stepN` branch, verified via autom
   - Fix `PlaylistView.swift` and `SongView` so YouTube playlists display matched videos, thumbnails, and channel names, and remove legacy Spotify references.
   - Optimize `ViewModel.swift` to match songs concurrently via `withTaskGroup` while preserving track order.
   - Polish `PlayerView.swift` and `MiniPlayer.swift` in the new Apple Music minimalist design.
+- [x] **`v2/step5` — Onboarding Screens Redesign & Interactive Studio Usage Guide**:
+  - Replace legacy v1 screenshot-based onboarding (`OnboardingScreenView.swift` & `OnboardingView.swift`) with interactive-style Dark Studio feature preview cards (`#131315` obsidian canvas, `#1C1C1E` frosted cards, `#FA243C` crimson, `#8A4FFF` violet, `#00DBE9` cyan accents) and 5-step Studio usage instructions.
+  - Add a `?` ("How to Use Studio") button in the `HomeView.swift` header so users can reopen the onboarding guide anytime.
 
 ---
 
@@ -122,3 +125,13 @@ Each milestone is developed on a dedicated `v2/stepN` branch, verified via autom
 - **Android Port Notes**:
   - On Android, use Kotlin Coroutines `coroutineScope { items.mapIndexed { idx, item -> async { idx to matchTrack(item) } }.awaitAll() }` for concurrent provider matching.
   - Use `https://www.youtube.com/watch_videos?video_ids=<comma-separated-ids>` as the universal deep link to launch a multi-track YouTube playlist queue without requiring OAuth write scopes.
+
+### Step 5 (`v2/step5`) — Onboarding Screens Redesign & Studio Usage Guide
+- **Date**: 2026-10-26
+- **Status**: Completed & Verified on Simulator
+- **What Changed**:
+  - Redesigned `OnboardingView.swift` and `OnboardingScreenView.swift` in the Apple Music Minimalist Dark Studio theme (`#131315` canvas, `#1C1C1E` cards, `#FA243C` crimson, `#8A4FFF` violet, `#00DBE9` cyan).
+  - Replaced legacy v1 chat/Gemini/Spotify screenshot images with 5 native SwiftUI Studio Feature Preview cards and clear step-by-step usage texts covering: (1) Quick Vibes & 7-Dimension DJ Studio, (2) Tempo BPM, Rhythm & Discovery Variance, (3) Private On-Device Apple Intelligence, (4) Live Internet Trends & Apple Music / YouTube Playlists, and (5) Saved Mixes Library & Weekly Drops.
+  - Added a `?` guide button in `HomeView.swift` header to reopen `OnboardingView` on demand, and updated `en.lproj/Localizable.strings`.
+- **Android Port Notes**:
+  - Implement `OnboardingPagerScreen.kt` using Jetpack Compose `HorizontalPager` with the same 5 step cards and usage copy.

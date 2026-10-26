@@ -16,6 +16,7 @@ struct HomeView: View {
 
     @State private var showGeneratedPreview: Bool = false
     @State private var showProviderPlaylist: Bool = false
+    @State private var showOnboardingGuide: Bool = false
     @State private var alertMessage: AlertMessage?
 
     private let moodColumns = [
@@ -78,6 +79,9 @@ struct HomeView: View {
                 dismissButton: .cancel(Text("OK".localized))
             )
         }
+        .fullScreenCover(isPresented: $showOnboardingGuide) {
+            OnboardingView(show: $showOnboardingGuide)
+        }
     }
 
     // MARK: - 1. Studio Header
@@ -127,6 +131,24 @@ struct HomeView: View {
                             )
                     )
             )
+
+            Button {
+                showOnboardingGuide = true
+            } label: {
+                Image(systemName: "questionmark.circle")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.75))
+                    .frame(width: 34, height: 34)
+                    .background(
+                        Circle()
+                            .fill(Color.appSecondary)
+                            .overlay(
+                                Circle()
+                                    .stroke(Color.white.opacity(0.12), lineWidth: 1)
+                            )
+                    )
+            }
+            .accessibilityLabel("How to Use Studio")
         }
     }
 

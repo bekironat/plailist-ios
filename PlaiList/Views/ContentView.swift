@@ -77,7 +77,7 @@ struct ContentView: View {
             }
         )
         .onAppear {
-            showOnboarding = !UserDefaults.standard.bool(forKey: "DidShowOnboarding")
+            showOnboarding = !UserDefaults.standard.bool(forKey: "DidShowOnboardingV2")
             viewModel.showMiniPlayer = false
             requestTrackingPermission()
         }

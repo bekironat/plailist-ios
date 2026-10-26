@@ -22,7 +22,7 @@ Each milestone is developed on a dedicated `v2/stepN` branch, verified via autom
     2. MusicKit Catalog Charts (`MusicCatalogChartsRequest`).
     3. YouTube Trending Music (`YouTubeManager` extension for `chart=mostPopular`, `videoCategoryId=10`).
   - Implement `AppleIntelligenceService.swift` using Apple's on-device `FoundationModels` (`SystemLanguageModel`, `LanguageModelSession`, `@Generable`, `@Guide`, and `Tool` definitions `FetchTrendingChartsTool` & `FetchNewReleasesTool`), plus deterministic live-chart fallback when running on a Simulator without Apple Intelligence enabled.
-- [ ] **`v2/step3` — DJ Studio Mixer UI Rewrite (`HomeView`, `PlaylistPreviewView`, `OnboardingView`)**:
+- [x] **`v2/step3` — DJ Studio Mixer UI Rewrite (`HomeView`, `PlaylistPreviewView`, `OnboardingView`)**:
   - Rewrite `HomeView.swift` as a single-screen **DJ Studio / Mixer** dashboard (Preset Vibes carousel, Mood pills, Genre & dynamic Subgenre chips, Tempo & Variance sliders/pickers, Rhythm & Lyrics Theme selectors, live prompt summary bar, and Generate CTA).
   - Redesign `PlaylistPreviewView.swift` and `SavedPromptsView.swift` with Apple Music minimalist styling and criteria badges.
   - Update `OnboardingView.swift` for v2 features.
@@ -100,3 +100,14 @@ Each milestone is developed on a dedicated `v2/stepN` branch, verified via autom
 - **Android Port Notes**:
   - On Android, implement `MusicTrendsRepository` using Ktor/Retrofit with the exact same 3 endpoints (`rss.applemarketingtools.com`, `itunes.apple.com/search`, and `googleapis.com/youtube/v3/videos?chart=mostPopular&videoCategoryId=10`).
   - Replace `LanguageModelSession` with Google AI Edge `GenerativeModel` (Gemini Nano via AICore or MediaPipe LLM Inference API with a local quantized Gemma 2B/3B `.task` model) using the identical `systemInstructions` and `PlaylistPromptBuilder` output.
+
+### Step 3 (`v2/step3`) — DJ Studio Mixer UI Rewrite & Removal of Chat UI
+- **Date**: 2026-10-26
+- **Status**: Completed
+- **What Changed**:
+  - Removed `ChatContainerView.swift` and `ChatMessage.swift` completely.
+  - Rewrote `HomeView.swift` into the single-screen **DJ Studio Mixer** matching Stitch Screen 1 (`3e06e4ef3d494c66954012ef0609a436`): Quick Preset Vibes carousel, Mood grid, Genre chips, dynamically filtered Subgenre pills, Tempo Range + BPM slider, Rhythm & Groove chips, Lyrics Theme chips, Discovery Variance slider, Live Prompt Preview bar, and sticky "Generate AI Mix" CTA bar.
+  - Redesigned `PlaylistPreviewView.swift` matching Stitch Screen 2 (`12712d28e4b84de68dd243e3bb8d001d`) with editorial header, criteria badges, side-by-side Apple Music & YouTube conversion buttons, Save Mix to Library button, and numbered tracklist with source badges (`Trending`, `Top Chart`, `New Release`, `Deep Cut`, `AI Pick`).
+  - Redesigned `SavedPromptsView.swift` ("Saved Mixes"), `ContentView.swift` ("Studio" & "Library" tabs), and `OnboardingView.swift`.
+- **Android Port Notes**:
+  - Implement `StudioMixerScreen.kt` and `MixPreviewScreen.kt` in Jetpack Compose using `LazyRow` / `FlowRow` FilterChips, Material 3 `Slider`, and a sticky bottom bar matching the Stitch layouts.

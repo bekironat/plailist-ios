@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import UserNotifications
 
 struct ReverseLabelStyle: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
@@ -28,31 +29,30 @@ enum TabScreen: Int, CaseIterable {
     var title: String {
         switch self {
         case .screen1:
-            return "Spark Your Inspiration"
+            return "Welcome to PlaiList Studio"
         case .screen2:
-            return "Powered by Gemini"
+            return "On-Device Apple Intelligence"
         case .screen3:
-            return "Seamless Music Experience"
+            return "Grounded in Live Trends"
         case .screen4:
-           return "Save Your Favorites"
+            return "Play on Apple Music & YouTube"
         case .screen5:
             return "Stay Tuned for Fresh Beats!"
         }
-
     }
 
     var text: String {
         switch self {
         case .screen1:
-            return "Stuck in a musical rut? Get inspired! Tell us what you're feeling, and we'll craft the perfect playlist to match your mood."
+            return "No typing required. Dial in your Mood, Genre, Subgenre, Tempo, Rhythm, Lyrics Theme, and Discovery Variance on our tactile DJ Studio mixer."
         case .screen2:
-            return "Our AI engine, Gemini, analyzes your prompts to find the ideal songs. Whether it's a chill coffee shop vibe or a high-energy workout mix, Gemini's got you covered."
+            return "Powered privately by on-device Apple Intelligence. Your musical parameters are synthesized into a tailored 15-track sequence right on your iPhone."
         case .screen3:
-            return "Love the playlist? Play it directly on Spotify or Apple Music! We seamlessly convert your Gemini-generated playlist to your preferred platform."
+            return "Every mix is grounded in real-time Apple Music charts, iTunes new releases, and YouTube Trending Music so you discover fresh hits alongside timeless cuts."
         case .screen4:
-           return "Found the perfect song? Save it straight to your Spotify or Apple Music library! Never lose track of your musical gems again."
+            return "Convert any generated mix into a playable Apple Music or YouTube playlist with one tap, and save your favorite mixes to your personal library."
         case .screen5:
-            return "Enable push notifications to get alerts about new playlists and music recommendations tailored just for you."
+            return "Enable push notifications to get alerts about new preset vibes and trending music drops tailored just for you."
         }
     }
 }
@@ -71,7 +71,7 @@ struct OnboardingView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            ZStack(alignment: .center){
+            ZStack(alignment: .center) {
                 VStack {
                     Image("logo")
                         .resizable()
@@ -85,7 +85,7 @@ struct OnboardingView: View {
                 .frame(width: proxy.size.width, height: proxy.size.height)
 
                 ZStack(alignment: .topTrailing) {
-                    TabView(selection: $selectedTab){
+                    TabView(selection: $selectedTab) {
                         ForEach(screens, id: \.hashValue) { screen in
                             OnboardingScreenView(onboarding: screen)
                                 .tag(screen)
@@ -97,40 +97,44 @@ struct OnboardingView: View {
 
                     VStack(alignment: .trailing) {
                         Spacer()
-                            Button {
-                                if isLastScreen {
-                                    gotoHome()
-                                } else {
-                                    selectedTab = screens[index + 1]
-                                }
-                            } label: {
-                                Text(isLastScreen ? "Done".localized : "Next".localized)
-                                    .font(.callout)
-                                    .fontWeight(.semibold)
-                                    .foregroundStyle(Color.appText)
-                                    .padding(8)
-                                    .background(Capsule(style: .circular))
+                        Button {
+                            if isLastScreen {
+                                gotoHome()
+                            } else {
+                                selectedTab = screens[index + 1]
                             }
-                            .padding(.horizontal, 0)
+                        } label: {
+                            Text(isLastScreen ? "Done".localized : "Next".localized)
+                                .font(.callout)
+                                .fontWeight(.semibold)
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 18)
+                                .padding(.vertical, 10)
+                                .background(
+                                    Capsule(style: .circular)
+                                        .fill(Color(red: 0.98, green: 0.141, blue: 0.235))
+                                )
+                        }
+                        .padding(.horizontal, 0)
                     }
-                    .onChange(of: selectedTab, perform: { _ in
+                    .onChange(of: selectedTab) { _ in
                         guard let current = screens.firstIndex(of: selectedTab) else { return }
                         index = current
-                    })
+                    }
                     .padding(36)
                 }
             }
         }
         .padding(0)
         .ignoresSafeArea()
-        .onDisappear(perform: {
+        .onDisappear {
             NotificationCenter.default.post(name: Self.CompletedNotification, object: nil)
-        })
+        }
     }
 
     func gotoHome() {
         if requestedNotificationPermission {
-            UserDefaults.standard.set(true,forKey: "DidShowOnboarding")
+            UserDefaults.standard.set(true, forKey: "DidShowOnboarding")
             UserDefaults.standard.synchronize()
             show = false
         } else {
@@ -141,7 +145,7 @@ struct OnboardingView: View {
                 } catch {
                     print(error)
                 }
-                UserDefaults.standard.set(true,forKey: "DidShowOnboarding")
+                UserDefaults.standard.set(true, forKey: "DidShowOnboarding")
                 UserDefaults.standard.synchronize()
                 self.show = false
             }

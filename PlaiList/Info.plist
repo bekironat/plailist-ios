@@ -15,10 +15,6 @@
 			</array>
 		</dict>
 	</array>
-	<key>GEMINI_API_KEY</key>
-	<string>AIzaSyBBFf7hO8lh1i-Gpmyf1PpqtwPnIMoZmec</string>
-	<key>GeMINI_FLASH_API_KEY</key>
-	<string>AIzaSyBBFf7hO8lh1i-Gpmyf1PpqtwPnIMoZmec</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSApplicationQueriesSchemes</key>

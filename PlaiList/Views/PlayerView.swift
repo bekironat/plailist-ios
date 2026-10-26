@@ -86,10 +86,8 @@ struct PlayerView: View {
                 .clipped()
                 .frame(width: 256, height: 256)
                 .clipShape(RoundedRectangle(cornerRadius: 8))
-        } else if viewModel.playlist?.provider == .youtube {
-            AppImageView(imageUrl: imageUrl)
-                .scaledToFit()
-                .clipped()
+        } else if viewModel.playlist?.provider == .youtube, let videoId = viewModel.selected?.youtubeVideo?.id {
+            YouTubePlayerView(videoId: videoId)
                 .frame(width: 256, height: 256)
                 .clipShape(RoundedRectangle(cornerRadius: 8))
         } else {
@@ -160,7 +158,7 @@ struct PlayerView: View {
             .padding(.top, 1)
             .tint(.white)
 
-            if viewModel.playlist?.provider == .spotify {
+            if viewModel.playlist?.provider == .youtube {
                 Button {
                     openOnSpotify()
                 } label: {
@@ -236,6 +234,14 @@ struct PlayerView: View {
         openUrl(spotifyUrl)
     }
 
+    private func openOnYoutube() {
+        guard let uri = viewModel.selected?.youtubeVideo?.uri, let youtubeURL = URL(
+            string: uri
+        )
+        else { return }
+        openUrl(youtubeURL)
+    }
+
     private func loadTracks() {
         guard let playlist = viewModel.playlist, let selected = viewModel.selected else { return }
         Task {
@@ -252,6 +258,9 @@ struct PlayerView: View {
             AppleMusicManager.shared.pause()
             AppleMusicManager.shared.loadTracks(playlist, selectedSong: song)
             viewModel.changed(song)
+        } else if playlist.provider == .youtube {
+            viewModel.changed(song)
+            self.isPlaying = true
         }
     }
 
@@ -277,10 +286,9 @@ struct PlayerView: View {
         if playlist.provider == .apple {
             try await AppleMusicManager.shared.play()
         } else if playlist.provider == .youtube {
-            guard let videoId = selected.youtubeVideo?.id,
-                let url = URL(string: "https://www.youtube.com/watch?v=\(videoId)")
-            else { return }
-            openUrl(url)
+            // For now, we rely on the YouTubePlayerView's autoplay.
+            // We can improve this later with a full YouTube player controller.
+            self.isPlaying = true
         }
     }
 
@@ -288,6 +296,10 @@ struct PlayerView: View {
         guard let playlist = viewModel.playlist else { return }
         if playlist.provider == .apple {
             AppleMusicManager.shared.skipNextSong()
+        } else if playlist.provider == .youtube {
+            guard let currentIndex = songs.firstIndex(where: { $0 == viewModel.selected }) else { return }
+            let nextIndex = (currentIndex + 1) % songs.count
+            selected(song: songs[nextIndex])
         }
     }
 
@@ -295,6 +307,10 @@ struct PlayerView: View {
         guard let playlist = viewModel.playlist else { return }
         if playlist.provider == .apple {
             AppleMusicManager.shared.skipPreviousSong()
+        } else if playlist.provider == .youtube {
+            guard let currentIndex = songs.firstIndex(where: { $0 == viewModel.selected }) else { return }
+            let previousIndex = (currentIndex - 1 + songs.count) % songs.count
+            selected(song: songs[previousIndex])
         }
     }
 
@@ -310,7 +326,12 @@ struct PlayerSongView: View {
     let isPlaying: Bool
 
     var imageUrl: URL? {
-        listing.musicSong?.artwork?.url(width: 48, height: 48)
+        if let musicSong = listing.musicSong {
+            return musicSong.artwork?.url(width: 48, height: 48)
+        } else if let youtubeVideo = listing.youtubeVideo {
+            return URL(string: youtubeVideo.thumbnail)
+        }
+        return nil
     }
 
     @ViewBuilder var actionImage: some View {

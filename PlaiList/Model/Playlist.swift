@@ -10,7 +10,6 @@ import MusicKit
 enum PlaylistProvider {
     case youtube
     case apple
-    case spotify
 }
 typealias AppleSong = Song
 
@@ -57,6 +56,10 @@ struct YouTubeVideo: Codable, Hashable {
 
     static func == (lhs: YouTubeVideo, rhs: YouTubeVideo) -> Bool {
         lhs.id == rhs.id
+    }
+
+    var uri: String {
+        "https://www.youtube.com/watch?v=\(id)"
     }
 }
 

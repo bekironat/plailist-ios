@@ -117,10 +117,9 @@ struct MiniPlayer: View {
         if playlist.provider == .apple {
             try await AppleMusicManager.shared.play()
         } else if playlist.provider == .youtube {
-            guard let selected = selected, let videoId = selected.youtubeVideo?.id,
-                let url = URL(string: "https://www.youtube.com/watch?v=\(videoId)")
-            else { return }
-            await UIApplication.shared.open(url)
+            // For now, we rely on the YouTubePlayerView in PlayerView to handle actual playback.
+            // When playing from MiniPlayer, we might want to just set the state.
+            self.isPlaying = true
         }
     }
 }

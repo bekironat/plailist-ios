@@ -4,13 +4,13 @@
 //
 //  Created by Bekir AKIN on 22.02.2024.
 //
-
-import GoogleGenerativeAI
-import FirebaseDatabase
+import Foundation
+import FirebaseAILogic
 
 enum GenerativeAIServiceError : Error {
     case notValidData(response: String)
     case responseEmpty
+    case backendConfiguration(message: String)
 }
 
 struct GenerativeAIPrompt {
@@ -149,14 +149,6 @@ class GeminiService: GenerativeAIService {
 
     init() {
 
-       /* let config = GenerationConfig(
-          temperature: 1,
-          topP: 0.95,
-          topK: 0,
-          maxOutputTokens: 8192,
-          responseMIMEType: "application/json"
-        ) */
-
         let config = GenerationConfig(
             temperature: 2,
             topP: 0.95,
@@ -165,22 +157,17 @@ class GeminiService: GenerativeAIService {
            responseMIMEType: "application/json"
          )
 
-        guard let apiKey = Bundle.main.infoDictionary?["GEMINI_API_KEY"] as? String else {
-            fatalError("Add `GEMINI_API_KEY` as an Environment Variable in your app's scheme.")
-        }
-
-        model = GenerativeModel(
-            //name: "gemini-1.0-pro-001",
-            //name: "gemini-1.5-pro-latest",
-            name: "gemini-2.5-flash",
-            apiKey: apiKey,
+        let ai = FirebaseAI.firebaseAI(backend: .vertexAI())
+        model = ai.generativeModel(
+            modelName: "gemini-2.5-flash",
             generationConfig: config,
             safetySettings: [
                 SafetySetting(harmCategory: .harassment, threshold: .blockNone),
                 SafetySetting(harmCategory: .hateSpeech, threshold: .blockMediumAndAbove),
                 SafetySetting(harmCategory: .sexuallyExplicit, threshold: .blockMediumAndAbove),
                 SafetySetting(harmCategory: .dangerousContent, threshold: .blockMediumAndAbove)
-            ], systemInstruction: Self.systemInstructions
+            ],
+            systemInstruction: ModelContent(role: "system", parts: Self.systemInstructions)
         )
         chat = model.startChat(history: chatHistory)
     }
@@ -193,7 +180,12 @@ class GeminiService: GenerativeAIService {
             If output JSON fields are missing set them as null. Try to maximize the variation of songs and artist.
         """ //  rhythm, vocals, list of topics, list of themes and list of symbols.
 
-        let response = try await chat.sendMessage(query)
+        let response: GenerateContentResponse
+        do {
+            response = try await chat.sendMessage(query)
+        } catch {
+            throw mapServiceError(error)
+        }
         let responseText: String = response.text ?? ""
         var responseJson = ""
         if let text = extractJSONString(from: responseText) {
@@ -229,10 +221,15 @@ class GeminiService: GenerativeAIService {
         let query = GenerativeAIPrompt(input:  input,
                                        output: "")
 
-        let response = try await model.generateContent( example.promptInput,
-                                                        example.promptOutput,
-                                                        query.promptInput,
-                                                        query.promptOutput)
+        let response: GenerateContentResponse
+        do {
+            response = try await model.generateContent(example.promptInput,
+                                                       example.promptOutput,
+                                                       query.promptInput,
+                                                       query.promptOutput)
+        } catch {
+            throw mapServiceError(error)
+        }
         let json = extractJSONString(from: response.text ) ?? ""
         let responseJson = json.replacingOccurrences(of: "\\\"", with: "\"")
             .replacingOccurrences(of: "\n", with: "")
@@ -284,6 +281,21 @@ class GeminiService: GenerativeAIService {
         }
 
         return jsonString
+    }
+
+    private func mapServiceError(_ error: Error) -> Error {
+        let nsError = error as NSError
+        let message = nsError.localizedDescription
+
+        if nsError.code == 403,
+           message.contains("firebasevertexai.googleapis.com"),
+           message.localizedCaseInsensitiveContains("blocked") {
+            return GenerativeAIServiceError.backendConfiguration(
+                message: "Firebase AI Logic is not enabled for this Firebase project or API key. In Firebase console, open Firebase AI Logic, complete Get started, and ensure firebasevertexai.googleapis.com is allowed for the app's API key."
+            )
+        }
+
+        return error
     }
 
 }

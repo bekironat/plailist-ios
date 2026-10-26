@@ -6,7 +6,7 @@
 //
 
 import AppTrackingTransparency
-import GoogleGenerativeAI
+import FirebaseAILogic
 import SwiftUI
 
 struct HomeView: View {
@@ -349,13 +349,15 @@ extension HomeView {
                 viewModel.loading = false
             } catch {
                 viewModel.loading = false
-                var errorText = ""
+                var errorText = "An unknown error occurred with the AI service.".localized
                 if let err = error as? GenerativeAIServiceError {
                     switch err {
                     case .notValidData(let response):
                         errorText = "AI Service response is not valid. \(response)".localized
                     case .responseEmpty:
                         errorText = "Service did not return anything in timely manner.".localized
+                    case .backendConfiguration(let message):
+                        errorText = message.localized
                     }
                 }
                 if let err = error as? GenerateContentError {
@@ -364,16 +366,14 @@ extension HomeView {
                         errorText =
                             "AI thinks that The playlist you asked for has harmful content."
                             .localized
-                    case .unsupportedUserLocation:
-                        errorText = "Your location is not available for AI services.".localized
                     case .internalError(_):
                         errorText = "AI Service is no available at the moment.".localized
-                    case .invalidAPIKey:
-                        errorText = "AI Service is no longer available.".localized
                     case .responseStoppedEarly(_, _):
                         errorText = "AI Service stopped for safety reasons.".localized
                     case .promptImageContentError(_):
                         errorText = "AI Service stopped for image content error".localized
+                    @unknown default:
+                        errorText = "An unknown error occurred with the AI service.".localized
                     }
                 }
                 FirebaseAnalytics.sendError(text: errorText, for: promptText)

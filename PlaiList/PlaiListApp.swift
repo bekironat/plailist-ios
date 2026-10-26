@@ -12,7 +12,6 @@ import FirebaseMessaging
 @main
 struct PlaiListApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
-    private var geminiService = GeminiService()
     private var deviceMetrics = DeviceMetrics()
     private var router = NavigationRouter()
 
@@ -21,7 +20,7 @@ struct PlaiListApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .environment(\.geminiService, geminiService)
+                .environment(\.geminiService, GeminiService())
                 .environment(\.metrics, deviceMetrics)
                 .environment(\.router, router)
         }

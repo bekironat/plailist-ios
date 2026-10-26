@@ -1,0 +1,11 @@
+# Xcode & macOS
+.DS_Store
+DerivedData/
+build/
+*.xcuserdata
+*.xcscmblueprint
+*.xccheckout
+
+# Logs & Editor
+firebase-debug.log
+.vscode/

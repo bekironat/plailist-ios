@@ -26,7 +26,7 @@ Each milestone is developed on a dedicated `v2/stepN` branch, verified via autom
   - Rewrite `HomeView.swift` as a single-screen **DJ Studio / Mixer** dashboard (Preset Vibes carousel, Mood pills, Genre & dynamic Subgenre chips, Tempo & Variance sliders/pickers, Rhythm & Lyrics Theme selectors, live prompt summary bar, and Generate CTA).
   - Redesign `PlaylistPreviewView.swift` and `SavedPromptsView.swift` with Apple Music minimalist styling and criteria badges.
   - Update `OnboardingView.swift` for v2 features.
-- [ ] **`v2/step4` — Real Provider Playlist Fixes (Apple Music & YouTube), Concurrent Matching & Player Polish**:
+- [x] **`v2/step4` — Real Provider Playlist Fixes (Apple Music & YouTube), Concurrent Matching & Player Polish**:
   - Fix `PlaylistItem` equality bug (`lhs.id == rhs.id`).
   - Fix `PlaylistView.swift` and `SongView` so YouTube playlists display matched videos, thumbnails, and channel names, and remove legacy Spotify references.
   - Optimize `ViewModel.swift` to match songs concurrently via `withTaskGroup` while preserving track order.
@@ -111,3 +111,14 @@ Each milestone is developed on a dedicated `v2/stepN` branch, verified via autom
   - Redesigned `SavedPromptsView.swift` ("Saved Mixes"), `ContentView.swift` ("Studio" & "Library" tabs), and `OnboardingView.swift`.
 - **Android Port Notes**:
   - Implement `StudioMixerScreen.kt` and `MixPreviewScreen.kt` in Jetpack Compose using `LazyRow` / `FlowRow` FilterChips, Material 3 `Slider`, and a sticky bottom bar matching the Stitch layouts.
+
+### Step 4 (`v2/step4`) — Real Provider Playlist Fixes (Apple Music & YouTube), Concurrent Matching & Player Polish
+- **Date**: 2026-10-26
+- **Status**: Completed & Verified (`xcodebuild` succeeded)
+- **What Changed**:
+  - Updated `ViewModel.swift` (`generateListForAppleMusic` & `generateListForYouTube`) to execute track matching concurrently via `withTaskGroup` while sorting by original index to preserve playlist sequencing.
+  - Fixed `PlaylistView.swift` (`foundSongs` & `SongView`) so `.youtube` playlists properly filter `$0.youtubeVideo != nil`, render YouTube thumbnails/titles/channels, and offer both in-app playback and a one-tap **"Open Full Playlist Queue in YouTube"** (`https://www.youtube.com/watch_videos?video_ids=...`) action.
+  - Replaced legacy Spotify button in `PlayerView.swift` with **"Watch in YouTube App"**, updated `MiniPlayer.swift` to track both Apple Music and YouTube active songs, and updated `FirebaseAnalytics.swift` for `.youtube` and `"apple_intelligence"`.
+- **Android Port Notes**:
+  - On Android, use Kotlin Coroutines `coroutineScope { items.mapIndexed { idx, item -> async { idx to matchTrack(item) } }.awaitAll() }` for concurrent provider matching.
+  - Use `https://www.youtube.com/watch_videos?video_ids=<comma-separated-ids>` as the universal deep link to launch a multi-track YouTube playlist queue without requiring OAuth write scopes.

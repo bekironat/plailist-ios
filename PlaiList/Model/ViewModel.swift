@@ -9,6 +9,8 @@ import Foundation
 
 @MainActor
 class ViewModel: ObservableObject {
+    @Published var criteria: PlaylistCriteria = PlaylistCriteria()
+    @Published var selectedPresetId: String? = "late_night_drive"
     @Published var playlist: Playlist?
     @Published var generativeResult: GenerativePlaylistModel?
     @Published var showMiniPlayer: Bool = false
@@ -17,6 +19,30 @@ class ViewModel: ObservableObject {
     @Published var loading: Bool = false
 
     var canChangeSong: Bool = true
+
+    func applyPreset(_ preset: PlaylistPreset) {
+        selectedPresetId = preset.id
+        criteria = preset.criteria
+    }
+
+    func randomizeCriteria() {
+        selectedPresetId = nil
+        let randomMoods = Array(PlaylistMood.allCases.shuffled().prefix(2))
+        let randomGenres = Array(PlaylistGenre.allCases.shuffled().prefix(2))
+        var next = PlaylistCriteria(
+            moods: Set(randomMoods),
+            genres: Set(randomGenres),
+            subgenres: [],
+            tempoRange: TempoRange.allCases.randomElement() ?? .upbeat,
+            targetBPM: 120,
+            rhythm: RhythmStyle.allCases.randomElement() ?? .fourOnTheFloor,
+            lyricsTheme: LyricsTheme.allCases.randomElement() ?? .nightlife,
+            variance: Double(Int.random(in: 20...85)) / 100.0
+        )
+        next.targetBPM = next.tempoRange.defaultBPM
+        next.subgenres = Set(next.availableSubgenres.shuffled().prefix(2))
+        criteria = next
+    }
 
     @MainActor
     func selected(song: PlaylistSong?, from list: Playlist) {

@@ -15,6 +15,9 @@ struct ContentView: View {
 
     @StateObject var viewModel = ViewModel()
 
+    private let accentCrimson = Color(red: 0.98, green: 0.141, blue: 0.235)
+    private let obsidianBg = Color(red: 0.075, green: 0.075, blue: 0.082)
+
     @ViewBuilder private var miniPlayer: some View {
         MiniPlayer()
             .environmentObject(viewModel)
@@ -25,37 +28,37 @@ struct ContentView: View {
             TabView {
                 NavigationStack(path: $path) {
                     HomeView()
-                        .navigationTitle("PLAIList")
-                        .navigationBarTitleDisplayMode(.large)
+                        .navigationBarTitleDisplayMode(.inline)
                         .onAppear {
                             viewModel.stopPlaying()
                         }
                 }
                 .environmentObject(viewModel)
                 .tabItem {
-                    Label("Home", systemImage: "house")
+                    Label("Studio", systemImage: "slider.horizontal.3")
                 }
-                .tag("Home")
-                .toolbarBackground(Color.background, for: .tabBar)
+                .tag("Studio")
+                .toolbarBackground(obsidianBg, for: .tabBar)
 
                 NavigationStack {
                     SavedPromptsView()
-                        .navigationTitle("Saved Prompts")
+                        .navigationTitle("Saved Mixes")
                         .navigationBarTitleDisplayMode(.large)
-
                 }
                 .environmentObject(viewModel)
                 .tabItem {
-                    Label("Saved", systemImage: "music.note.list")
+                    Label("Library", systemImage: "music.note.list")
                 }
-                .tag("Saved")
-                .toolbarBackground(Color.background, for: .tabBar)
+                .tag("Library")
+                .toolbarBackground(obsidianBg, for: .tabBar)
             }
+            .tint(accentCrimson)
+            .preferredColorScheme(.dark)
 
             if viewModel.showMiniPlayer {
                 miniPlayer
-                    .frame(height: 48)
-                    .padding(.vertical, 16)
+                    .frame(height: 56)
+                    .padding(.bottom, 52)
             }
         }
         .fullScreenCover(
@@ -79,12 +82,13 @@ struct ContentView: View {
             requestTrackingPermission()
         }
     }
+
     @MainActor
     func requestTrackingPermission() {
         DispatchQueue.main.asyncAfter(
             deadline: .now() + 1.0,
             execute: {
-                ATTrackingManager.requestTrackingAuthorization(completionHandler: { status in
+                ATTrackingManager.requestTrackingAuthorization(completionHandler: { _ in
                 })
             })
     }

@@ -48,8 +48,6 @@
 		F0BCF8452BFB5A66008DB200 /* ToolTipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0BCF8442BFB5A66008DB200 /* ToolTipView.swift */; };
 		F0C3BE0A2C0E4BA7004063AC /* CoreDataStack.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0C3BE092C0E4BA7004063AC /* CoreDataStack.swift */; };
 		F0C3BE0D2C0E4BDF004063AC /* DataModel.xcdatamodeld in Sources */ = {isa = PBXBuildFile; fileRef = F0C3BE0B2C0E4BDF004063AC /* DataModel.xcdatamodeld */; };
-		F0C713252BD2CC11008BE587 /* ChatContainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0C713242BD2CC11008BE587 /* ChatContainerView.swift */; };
-		F0CC4BA72BD2DC1600F98EAC /* ChatMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CC4BA62BD2DC1600F98EAC /* ChatMessage.swift */; };
 		F0CC4BC32BD3097A00F98EAC /* KeyboardResponder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CC4BC22BD3097A00F98EAC /* KeyboardResponder.swift */; };
 		F0CC4BC52BD6999300F98EAC /* FirebaseAnalytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CC4BC42BD6999300F98EAC /* FirebaseAnalytics.swift */; };
 		F0CF54962F03CE3F004A6203 /* YouTubeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CF54952F03CE3F004A6203 /* YouTubeManager.swift */; };
@@ -113,8 +111,6 @@
 		F0BCF8442BFB5A66008DB200 /* ToolTipView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolTipView.swift; sourceTree = "<group>"; };
 		F0C3BE092C0E4BA7004063AC /* CoreDataStack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreDataStack.swift; sourceTree = "<group>"; };
 		F0C3BE0C2C0E4BDF004063AC /* DataModel.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = DataModel.xcdatamodel; sourceTree = "<group>"; };
-		F0C713242BD2CC11008BE587 /* ChatContainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatContainerView.swift; sourceTree = "<group>"; };
-		F0CC4BA62BD2DC1600F98EAC /* ChatMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatMessage.swift; sourceTree = "<group>"; };
 		F0CC4BC22BD3097A00F98EAC /* KeyboardResponder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardResponder.swift; sourceTree = "<group>"; };
 		F0CC4BC42BD6999300F98EAC /* FirebaseAnalytics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseAnalytics.swift; sourceTree = "<group>"; };
 		F0CF54952F03CE3F004A6203 /* YouTubeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeManager.swift; sourceTree = "<group>"; };
@@ -239,7 +235,6 @@
 				F0322BC92B92162C0050A114 /* LoadingView.swift */,
 				F0322BCB2B92182D0050A114 /* AppImageView.swift */,
 				F01037D82BB323AE00DA86FA /* MiniPlayer.swift */,
-				F0C713242BD2CC11008BE587 /* ChatContainerView.swift */,
 				F0CC4BC22BD3097A00F98EAC /* KeyboardResponder.swift */,
 				F0BCF8442BFB5A66008DB200 /* ToolTipView.swift */,
 				F06B1D052C175F7100DAC7CB /* SavedPromptsView.swift */,
@@ -256,7 +251,6 @@
 				F0829B0E2B88A4C0001956B2 /* Playlist.swift */,
 				F0834A622BA0B01700BAD6CC /* AlertMessage.swift */,
 				F01037DC2BB34F8D00DA86FA /* ViewModel.swift */,
-				F0CC4BA62BD2DC1600F98EAC /* ChatMessage.swift */,
 			);
 			path = Model;
 			sourceTree = "<group>";
@@ -387,12 +381,10 @@
 			files = (
 				F0829B092B87DACB001956B2 /* EnvironmentExtensions.swift in Sources */,
 				F03CCB682BBC441F00346007 /* AppLokalisationManager.swift in Sources */,
-				F0CC4BA72BD2DC1600F98EAC /* ChatMessage.swift in Sources */,
 				F0BCF8452BFB5A66008DB200 /* ToolTipView.swift in Sources */,
 				F077F2C02B7E53F1001099AC /* HomeView.swift in Sources */,
 				F0834A632BA0B01700BAD6CC /* AlertMessage.swift in Sources */,
 				F0D816672BAC8C70001648FE /* OnboardingView.swift in Sources */,
-				F0C713252BD2CC11008BE587 /* ChatContainerView.swift in Sources */,
 				F0CC4BC52BD6999300F98EAC /* FirebaseAnalytics.swift in Sources */,
 				F0829B0B2B87DBA9001956B2 /* NavigationRouter.swift in Sources */,
 				F01037DB2BB3291E00DA86FA /* AppleMusicManager.swift in Sources */,

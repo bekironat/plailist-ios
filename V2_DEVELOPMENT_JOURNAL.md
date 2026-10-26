@@ -15,7 +15,7 @@ Each milestone is developed on a dedicated `v2/stepN` branch, verified via autom
   - Generate and install the new minimalist 1024×1024 App Icon (`AppIcon.appiconset`).
   - Implement `PlaylistCriteria.swift` (7 selection dimensions: Mood, Genre, Subgenre, Tempo, Rhythm, Lyrics Theme, Variance Level + Quick Preset Vibes) and `PlaylistPromptBuilder`.
   - Fix `PlaylistItem` equality bug and add track source badges (`Trending`, `Top Chart`, `AI Pick`, `Deep Cut`).
-- [ ] **`v2/step2` — Live Internet Music Trends Service & On-Device Apple Intelligence Agent (`FoundationModels`)**:
+- [x] **`v2/step2` — Live Internet Music Trends Service & On-Device Apple Intelligence Agent (`FoundationModels`)**:
   - Upgrade iOS deployment target to `26.0` and remove `FirebaseAI` / `FirebaseAILogic` / `GeminiService.swift`.
   - Implement `MusicTrendsService.swift` combining:
     1. Apple Music Public RSS & iTunes Search API (Top Charts & New Releases — zero auth required).
@@ -89,3 +89,14 @@ Each milestone is developed on a dedicated `v2/stepN` branch, verified via autom
   - Neural Accent Secondary/Tertiary: `#8A4FFF` (Violet), `#00DBE9` (Cyan)
 - **Android Port Notes**:
   - Port `PlaylistCriteria`, `PlaylistMood`, `PlaylistGenre` (with `subgenres`), `TempoRange`, `RhythmStyle`, `LyricsTheme`, `VarianceTier`, `PlaylistPreset`, and `PlaylistPromptBuilder` directly as Kotlin `enum class` / `data class` in `com.onat.plailist.model.PlaylistCriteria.kt`.
+
+### Step 2 (`v2/step2`) — Live Music Trends Service & On-Device Apple Intelligence Agent (`FoundationModels`)
+- **Date**: 2026-10-26
+- **Status**: Completed & Tested (`test_step2` passed)
+- **What Changed**:
+  - Bumped `IPHONEOS_DEPLOYMENT_TARGET` to `26.0` and removed `FirebaseAI`, `FirebaseAILogic`, and `GeminiService.swift`.
+  - Added `MusicTrendsService.swift` (actor) combining Apple Music Public RSS Top Songs, iTunes Search API (genre/subgenre + release date tagging), `MusicCatalogChartsRequest`, and `YouTubeManager.fetchTrendingMusic`.
+  - Added `AppleIntelligenceService.swift` using `FoundationModels` (`@Generable` `GeneratedPlaylistSchema` & `GeneratedTrackEntry`, `FetchTrendingChartsTool`, `FetchNewReleasesTool`, `LanguageModelSession`), with deterministic live-trends curation fallback when Apple Intelligence is unavailable on Simulator.
+- **Android Port Notes**:
+  - On Android, implement `MusicTrendsRepository` using Ktor/Retrofit with the exact same 3 endpoints (`rss.applemarketingtools.com`, `itunes.apple.com/search`, and `googleapis.com/youtube/v3/videos?chart=mostPopular&videoCategoryId=10`).
+  - Replace `LanguageModelSession` with Google AI Edge `GenerativeModel` (Gemini Nano via AICore or MediaPipe LLM Inference API with a local quantized Gemma 2B/3B `.task` model) using the identical `systemInstructions` and `PlaylistPromptBuilder` output.

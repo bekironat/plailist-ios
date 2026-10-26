@@ -27,6 +27,16 @@ class YouTubeManager {
     // Using a placeholder - User must replace this with their actual key
     private let apiKey = "AIzaSyD8PTj6-N8jSCAhf7oJVbKReZFq69lBCHQ"
     private let baseURL = "https://www.googleapis.com/youtube/v3/search"
+    private let videosURL = "https://www.googleapis.com/youtube/v3/videos"
+
+    struct VideosResponse: Codable {
+        let items: [VideoChartItem]
+    }
+
+    struct VideoChartItem: Codable {
+        let id: String
+        let snippet: Snippet
+    }
 
     struct SearchResponse: Codable {
         let items: [SearchItem]
@@ -137,6 +147,64 @@ class YouTubeManager {
             channelTitle: item.snippet.channelTitle,
             thumbnail: thumbUrl
         )
+    }
+
+    func fetchTrendingMusic(genre: String? = nil, maxResults: Int = 10) async -> [PlaylistItem] {
+        guard var components = URLComponents(string: videosURL) else { return [] }
+        components.queryItems = [
+            URLQueryItem(name: "part", value: "snippet"),
+            URLQueryItem(name: "chart", value: "mostPopular"),
+            URLQueryItem(name: "videoCategoryId", value: "10"),
+            URLQueryItem(name: "maxResults", value: "\(maxResults)"),
+            URLQueryItem(name: "key", value: apiKey)
+        ]
+        guard let url = components.url else { return [] }
+        var request = URLRequest(url: url)
+        if let bundleID = Bundle.main.bundleIdentifier {
+            request.setValue(bundleID, forHTTPHeaderField: "X-Ios-Bundle-Identifier")
+        }
+
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let httpResponse = response as? HTTPURLResponse,
+                  (200...299).contains(httpResponse.statusCode) else {
+                return []
+            }
+            let decoded = try JSONDecoder().decode(VideosResponse.self, from: data)
+            return decoded.items.map { item in
+                let parsed = Self.parseArtistAndSong(
+                    rawTitle: item.snippet.title,
+                    fallbackChannel: item.snippet.channelTitle
+                )
+                return PlaylistItem(
+                    artist: parsed.artist,
+                    song: parsed.song,
+                    album: "YouTube Trending",
+                    badge: "Trending"
+                )
+            }
+        } catch {
+            return []
+        }
+    }
+
+    static func parseArtistAndSong(rawTitle: String, fallbackChannel: String) -> (artist: String, song: String) {
+        let cleanedTitle = rawTitle
+            .replacingOccurrences(of: #"\s*\((Official|Music|Lyric|Audio|Visualizer|HD|4K)[^)]*\)"#, with: "", options: [.regularExpression, .caseInsensitive])
+            .replacingOccurrences(of: #"\s*\[(Official|Music|Lyric|Audio|Visualizer|HD|4K)[^\]]*\]"#, with: "", options: [.regularExpression, .caseInsensitive])
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+
+        let parts = cleanedTitle.components(separatedBy: " - ")
+        if parts.count >= 2 {
+            let artist = parts[0].trimmingCharacters(in: .whitespacesAndNewlines)
+            let song = parts.dropFirst().joined(separator: " - ").trimmingCharacters(in: .whitespacesAndNewlines)
+            return (artist: artist.isEmpty ? fallbackChannel : artist, song: song.isEmpty ? cleanedTitle : song)
+        }
+        let cleanChannel = fallbackChannel
+            .replacingOccurrences(of: " - Topic", with: "")
+            .replacingOccurrences(of: "VEVO", with: "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return (artist: cleanChannel.isEmpty ? fallbackChannel : cleanChannel, song: cleanedTitle)
     }
 
     private func logRequest(url: URL, query: String) {

@@ -1,13 +1,13 @@
 //
-//  EnvironmentValues.swift
+//  EnvironmentExtensions.swift
 //  PlaiList
 //
 //  Created by Bekir AKIN on 22.02.2024.
 //
 import SwiftUI
 
-private struct GenerativeService: EnvironmentKey {
-    static let defaultValue = GeminiService()
+private struct GenerativeServiceKey: EnvironmentKey {
+    static let defaultValue = AppleIntelligenceService()
 }
 
 private struct RouterNavigation: EnvironmentKey {
@@ -20,9 +20,14 @@ private struct MetricsDevice: EnvironmentKey {
 
 extension EnvironmentValues {
 
-    var geminiService: GeminiService {
-        get { self[GenerativeService.self] }
-        set { self[GenerativeService.self] = newValue }
+    var aiService: AppleIntelligenceService {
+        get { self[GenerativeServiceKey.self] }
+        set { self[GenerativeServiceKey.self] = newValue }
+    }
+
+    var geminiService: AppleIntelligenceService {
+        get { self[GenerativeServiceKey.self] }
+        set { self[GenerativeServiceKey.self] = newValue }
     }
 
     var router: NavigationRouter {

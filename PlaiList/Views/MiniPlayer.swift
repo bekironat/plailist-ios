@@ -12,7 +12,6 @@ import SwiftUI
 
 struct MiniPlayer: View {
 
-    @State private var selected: PlaylistSong?
     @State private var isPlaying: Bool = false
 
     @State var appleSongCancellable: AnyCancellable?
@@ -20,81 +19,110 @@ struct MiniPlayer: View {
 
     @EnvironmentObject var viewModel: ViewModel
 
+    private let accentCrimson = Color(red: 0.98, green: 0.141, blue: 0.235)
+
+    private var activeSong: PlaylistSong? {
+        viewModel.selected
+    }
+
     var imageUrl: URL? {
-        if let musicSong = selected?.musicSong {
-            return musicSong.artwork?.url(width: 256, height: 256)
-        } else if let youtubeVideo = selected?.youtubeVideo {
+        if let musicSong = activeSong?.musicSong {
+            return musicSong.artwork?.url(width: 120, height: 120)
+        } else if let youtubeVideo = activeSong?.youtubeVideo {
             return URL(string: youtubeVideo.thumbnail)
         }
         return nil
     }
 
     var title: String {
-        selected?.musicSong?.title ?? selected?.youtubeVideo?.title ?? ""
+        activeSong?.musicSong?.title
+            ?? activeSong?.youtubeVideo?.title
+            ?? activeSong?.item.song
+            ?? ""
     }
 
     var artist: String {
-        selected?.musicSong?.artistName ?? selected?.youtubeVideo?.channelTitle ?? ""
-    }
-
-    var album: String {
-        selected?.musicSong?.albumTitle ?? ""
+        activeSong?.musicSong?.artistName
+            ?? activeSong?.youtubeVideo?.channelTitle
+            ?? activeSong?.item.artist
+            ?? ""
     }
 
     var body: some View {
-        HStack {
-            //Image("albumCover")
-            LazyImage(url: imageUrl)
-                .background(Color.promptBackground)
-                .scaledToFit()
-                .clipped()
-                .frame(width: 48, height: 48)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
+        HStack(spacing: 12) {
+            LazyImage(url: imageUrl) { state in
+                if let image = state.image {
+                    image
+                        .resizable()
+                        .scaledToFill()
+                } else {
+                    ZStack {
+                        Color.white.opacity(0.08)
+                        Image(systemName: "waveform")
+                            .foregroundStyle(accentCrimson)
+                    }
+                }
+            }
+            .frame(width: 44, height: 44)
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.callout)
-                    .fontWeight(.bold)
-                    .foregroundStyle(Color.appText)
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
                 Text(artist)
-                    .font(.caption)
-                    .foregroundStyle(.appText)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.65))
+                    .lineLimit(1)
             }
             Spacer()
             Button {
                 playPause()
             } label: {
                 Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                    .resizable()
-                    .scaledToFit()
-                    .tint(.white)
-                    .padding(6)
+                    .font(.system(size: 18, weight: .bold))
+                    .foregroundStyle(.white)
                     .frame(width: 36, height: 36)
+                    .background(Circle().fill(accentCrimson))
             }
         }
-        .padding(12)
-        .background(.ultraThinMaterial)
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .shadow(color: .black.opacity(0.1), radius: 10, x: 0, y: 5)
-        .padding(.horizontal)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color(red: 0.12, green: 0.12, blue: 0.14).opacity(0.96))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(Color.white.opacity(0.12), lineWidth: 1)
+                )
+        )
+        .shadow(color: .black.opacity(0.35), radius: 12, x: 0, y: 6)
+        .padding(.horizontal, 16)
         .onTapGesture {
             viewModel.showPlayer = true
         }
         .onAppear {
+            if viewModel.playlist?.provider == .youtube {
+                isPlaying = true
+            }
             appleSongCancellable = AppleMusicManager.shared.playingSong.sink { song in
-                self.selected = song
+                guard let song else { return }
                 viewModel.changed(song)
             }
             applePlayingCancellable = AppleMusicManager.shared.playing.sink { playing in
-                isPlaying = playing
+                if viewModel.playlist?.provider == .apple {
+                    isPlaying = playing
+                }
             }
         }
-        .onDisappear(perform: {
+        .onDisappear {
             appleSongCancellable?.cancel()
             applePlayingCancellable?.cancel()
             applePlayingCancellable = nil
-        })
+        }
     }
+
     private func playPause() {
         Task {
             if self.isPlaying {
@@ -109,6 +137,8 @@ struct MiniPlayer: View {
         guard let playlist = viewModel.playlist else { return }
         if playlist.provider == .apple {
             AppleMusicManager.shared.pause()
+        } else if playlist.provider == .youtube {
+            self.isPlaying = false
         }
     }
 
@@ -117,9 +147,8 @@ struct MiniPlayer: View {
         if playlist.provider == .apple {
             try await AppleMusicManager.shared.play()
         } else if playlist.provider == .youtube {
-            // For now, we rely on the YouTubePlayerView in PlayerView to handle actual playback.
-            // When playing from MiniPlayer, we might want to just set the state.
             self.isPlaying = true
+            viewModel.showPlayer = true
         }
     }
 }

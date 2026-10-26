@@ -7,29 +7,47 @@
 
 import FirebaseAnalytics
 
-
 class FirebaseAnalytics {
     class func sendGenerative(result: GenerativePlaylistModel) {
-        Analytics.logEvent("received_generative_ai_result", parameters: ["title" : result.title,
-                                                                         "playlist_count": result.playlist.count,
-                                                                         "prompt": result.prompt,
-                                                                         "ai_service": "gemini"])
+        Analytics.logEvent(
+            "received_generative_ai_result",
+            parameters: [
+                "title": result.title,
+                "playlist_count": result.playlist.count,
+                "prompt": result.prompt ?? "",
+                "ai_service": "apple_intelligence",
+            ]
+        )
     }
 
     class func sendGenerated(playlist: Playlist) {
-        let service = playlist.provider == .apple ? "Apple Music" : "Spotify"
-        let list = playlist.songs.compactMap { track in
+        let service: String
+        switch playlist.provider {
+        case .apple:
+            service = "Apple Music"
+        case .youtube:
+            service = "YouTube"
+        }
+
+        let list = playlist.songs.compactMap { track -> PlaylistItem? in
             if let song = track.musicSong {
-                return PlaylistItem(artist: song.artistName , song: song.title, album: song.albumTitle)
+                return PlaylistItem(
+                    artist: song.artistName, song: song.title, album: song.albumTitle)
+            } else if let video = track.youtubeVideo {
+                return PlaylistItem(
+                    artist: video.channelTitle, song: video.title, album: nil)
             } else if let song = track.spotifySong {
-                return PlaylistItem(artist: song.artist , song: song.name, album: song.album)
+                return PlaylistItem(artist: song.artist, song: song.name, album: song.album)
             }
             return nil
         }
-        var eventParameters: [String: Any] = ["service": service,
-                              "title": playlist.title,
-                              "prompt": playlist.prompt,
-                              "playlist_count": list.count]
+
+        var eventParameters: [String: Any] = [
+            "service": service,
+            "title": playlist.title,
+            "prompt": playlist.prompt,
+            "playlist_count": list.count,
+        ]
 
         for (index, song) in playlist.songs.enumerated() {
             eventParameters["playlist_index_\(index)_artist"] = song.item.artist
@@ -41,23 +59,47 @@ class FirebaseAnalytics {
     }
 
     class func sendError(text: String, for prompt: String = "other errors") {
-        Analytics.logEvent("ai_error", parameters: ["service": "gemini",
-                                                              "erorr": text,
-                                                              "prompt": prompt])
+        Analytics.logEvent(
+            "ai_error",
+            parameters: [
+                "service": "apple_intelligence",
+                "error": text,
+                "prompt": prompt,
+            ]
+        )
     }
 
     class func sendPlaying(track: PlaylistSong) {
-
         if let song = track.musicSong {
-            let service = "Apple Music"
-            let item = PlaylistItem(artist: song.artistName, song: song.title, album: song.albumTitle)
-            Analytics.logEvent("playing_song", parameters: ["service": service,
-                                                            "song": item.song, "album": item.album, "artist": item.artist])
+            Analytics.logEvent(
+                "playing_song",
+                parameters: [
+                    "service": "Apple Music",
+                    "song": song.title,
+                    "album": song.albumTitle ?? "",
+                    "artist": song.artistName,
+                ]
+            )
+        } else if let video = track.youtubeVideo {
+            Analytics.logEvent(
+                "playing_song",
+                parameters: [
+                    "service": "YouTube",
+                    "song": video.title,
+                    "album": "",
+                    "artist": video.channelTitle,
+                ]
+            )
         } else if let song = track.spotifySong {
-            let service = "Spotify"
-            let item = PlaylistItem(artist: song.artist, song: song.name, album: song.album)
-            Analytics.logEvent("playing_song", parameters: ["service": service,
-                                                            "song": item.song, "album": item.album, "artist": item.artist])
+            Analytics.logEvent(
+                "playing_song",
+                parameters: [
+                    "service": "Spotify",
+                    "song": song.name,
+                    "album": song.album,
+                    "artist": song.artist,
+                ]
+            )
         }
     }
 }

@@ -99,25 +99,53 @@ class ViewModel: ObservableObject {
 
     private func generateListForAppleMusic(_ result: GenerativePlaylistModel) async -> Playlist {
         var list = Playlist(title: result.title, provider: .apple, prompt: result.prompt ?? "")
-        for item in result.playlist {
-            if let song = await searchInAppleMusic(item) {
-                list.songs.append(song)
+        let items = result.playlist
+        let matched: [(Int, PlaylistSong)] = await withTaskGroup(
+            of: (Int, PlaylistSong?).self
+        ) { group in
+            for (index, item) in items.enumerated() {
+                group.addTask {
+                    let song = await self.searchInAppleMusic(item)
+                    return (index, song)
+                }
             }
+            var collected: [(Int, PlaylistSong)] = []
+            for await (index, maybeSong) in group {
+                if let song = maybeSong {
+                    collected.append((index, song))
+                }
+            }
+            return collected.sorted { $0.0 < $1.0 }
         }
+        list.songs = matched.map(\.1)
         return list
     }
 
     private func generateListForYouTube(_ result: GenerativePlaylistModel) async -> Playlist {
         var list = Playlist(title: result.title, provider: .youtube, prompt: result.prompt ?? "")
-        for item in result.playlist {
-            if let song = await searchInYouTube(item) {
-                list.songs.append(song)
+        let items = result.playlist
+        let matched: [(Int, PlaylistSong)] = await withTaskGroup(
+            of: (Int, PlaylistSong?).self
+        ) { group in
+            for (index, item) in items.enumerated() {
+                group.addTask {
+                    let song = await self.searchInYouTube(item)
+                    return (index, song)
+                }
             }
+            var collected: [(Int, PlaylistSong)] = []
+            for await (index, maybeSong) in group {
+                if let song = maybeSong {
+                    collected.append((index, song))
+                }
+            }
+            return collected.sorted { $0.0 < $1.0 }
         }
+        list.songs = matched.map(\.1)
         return list
     }
 
-    fileprivate func searchInAppleMusic(_ item: PlaylistItem) async -> PlaylistSong? {
+    nonisolated fileprivate func searchInAppleMusic(_ item: PlaylistItem) async -> PlaylistSong? {
         do {
             return try await AppleMusicManager.shared.searchInAppleMusic(for: item)
         } catch {
@@ -126,7 +154,7 @@ class ViewModel: ObservableObject {
         }
     }
 
-    fileprivate func searchInYouTube(_ item: PlaylistItem) async -> PlaylistSong? {
+    nonisolated fileprivate func searchInYouTube(_ item: PlaylistItem) async -> PlaylistSong? {
         do {
             if let video = try await YouTubeManager.shared.search(
                 query: "\(item.artist) \(item.song)")

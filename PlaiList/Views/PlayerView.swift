@@ -18,14 +18,17 @@ struct PlayerView: View {
 
     @State private var songObserver: AnyCancellable? = nil
     @State private var playerObserver: AnyCancellable? = nil
-    @State private var spotifyObserver: AnyCancellable? = nil
+
+    private let accentCrimson = Color(red: 0.98, green: 0.141, blue: 0.235)
+    private let cardSurface = Color(red: 0.11, green: 0.11, blue: 0.118)
+    private let obsidianBg = Color(red: 0.075, green: 0.075, blue: 0.082)
 
     var imageUrl: URL? {
         guard let playlist = viewModel.playlist, let selected = viewModel.selected else {
             return nil
         }
         if playlist.provider == .apple {
-            return selected.musicSong?.artwork?.url(width: 256, height: 256)
+            return selected.musicSong?.artwork?.url(width: 400, height: 400)
         } else if playlist.provider == .youtube {
             return URL(string: selected.youtubeVideo?.thumbnail ?? "")
         } else {
@@ -41,11 +44,11 @@ struct PlayerView: View {
             return ""
         }
         if playlist.provider == .apple {
-            return selected.musicSong?.title ?? ""
+            return selected.musicSong?.title ?? selected.item.song
         } else if playlist.provider == .youtube {
-            return selected.youtubeVideo?.title ?? ""
+            return selected.youtubeVideo?.title ?? selected.item.song
         } else {
-            return selected.spotifySong?.name ?? ""
+            return selected.spotifySong?.name ?? selected.item.song
         }
     }
 
@@ -54,11 +57,11 @@ struct PlayerView: View {
             return ""
         }
         if playlist.provider == .apple {
-            return selected.musicSong?.artistName ?? ""
+            return selected.musicSong?.artistName ?? selected.item.artist
         } else if playlist.provider == .youtube {
-            return selected.youtubeVideo?.channelTitle ?? ""
+            return selected.youtubeVideo?.channelTitle ?? selected.item.artist
         } else {
-            return selected.spotifySong?.artist ?? ""
+            return selected.spotifySong?.artist ?? selected.item.artist
         }
     }
 
@@ -68,10 +71,8 @@ struct PlayerView: View {
         }
         if playlist.provider == .apple {
             return selected.musicSong?.albumTitle ?? ""
-        } else if playlist.provider == .youtube {
-            return ""
         } else {
-            return selected.spotifySong?.album ?? ""
+            return ""
         }
     }
 
@@ -84,160 +85,187 @@ struct PlayerView: View {
             AppImageView(imageUrl: imageUrl)
                 .scaledToFit()
                 .clipped()
-                .frame(width: 256, height: 256)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-        } else if viewModel.playlist?.provider == .youtube, let videoId = viewModel.selected?.youtubeVideo?.id {
+                .frame(width: 240, height: 240)
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .shadow(color: accentCrimson.opacity(0.25), radius: 20, x: 0, y: 10)
+        } else if viewModel.playlist?.provider == .youtube,
+            let videoId = viewModel.selected?.youtubeVideo?.id
+        {
             YouTubePlayerView(videoId: videoId)
-                .frame(width: 256, height: 256)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .frame(maxWidth: .infinity)
+                .frame(height: 215)
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(Color.white.opacity(0.1), lineWidth: 1)
+                )
         } else {
             AppImageView(imageUrl: imageUrl)
                 .scaledToFit()
                 .clipped()
-                .frame(width: 256, height: 256)
+                .frame(width: 240, height: 240)
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
     }
 
     var body: some View {
-        VStack(alignment: .center, spacing: 16) {
-            artwork
-                .padding(.top, 32)
+        ZStack {
+            obsidianBg.ignoresSafeArea()
 
-            Text(artist)
-                .font(.title)
-                .padding(.top, 1)
-                .foregroundStyle(.appText)
-                .fontWeight(.medium)
-                .multilineTextAlignment(.center)
+            VStack(alignment: .center, spacing: 14) {
+                Capsule()
+                    .fill(Color.white.opacity(0.25))
+                    .frame(width: 40, height: 5)
+                    .padding(.top, 10)
 
-            Text(title)
-                .font(.headline)
-                .fontWeight(.semibold)
-                .padding(.top, 1)
-                .foregroundStyle(.appText)
-                .multilineTextAlignment(.center)
+                artwork
+                    .padding(.top, 8)
 
-            Text(album)
-                .font(.headline)
-                .padding(.top, 1)
-                .fontWeight(.semibold)
-                .foregroundStyle(.appText)
-                .multilineTextAlignment(.center)
+                VStack(spacing: 4) {
+                    Text(title)
+                        .font(.system(size: 19, weight: .bold))
+                        .foregroundStyle(.white)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
 
-            HStack {
-                Button {
-                    skipPreviousSong()
-                } label: {
-                    Image(systemName: "backward.end.fill")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 32, height: 32)
-                }
+                    Text(artist)
+                        .font(.system(size: 15, weight: .medium))
+                        .foregroundStyle(accentCrimson)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(1)
 
-                Spacer()
-                Button {
-                    playPause()
-                } label: {
-                    Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 32, height: 32)
-                }
-                Spacer()
-                Button {
-                    skipNextSong()
-                } label: {
-                    Image(systemName: "forward.end.fill")
-                        .resizable()
-                        .clipped()
-                        .scaledToFit()
-                        .frame(width: 32, height: 32)
-                }
-            }
-            .padding(.horizontal, 40)
-            .padding(.top, 1)
-            .tint(.white)
-
-            if viewModel.playlist?.provider == .youtube {
-                Button {
-                    openOnSpotify()
-                } label: {
-                    HStack(spacing: 8) {
-                        Spacer()
-                        Text("Play on")
-                            .foregroundStyle(Color.appText)
-                            .font(.system(size: 20, weight: .bold))
-                        Image("SpotifyLogo")
-                            .resizable()
-                            .frame(width: 116, height: 34)
-                        Spacer()
+                    if !album.isEmpty {
+                        Text(album)
+                            .font(.system(size: 12, weight: .regular))
+                            .foregroundStyle(.white.opacity(0.55))
+                            .multilineTextAlignment(.center)
+                            .lineLimit(1)
                     }
-                    .background {
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(Color.black)
-                            .frame(height: 48)
-                    }
-                    .padding()
                 }
-                .padding(.bottom, 0)
-            }
+                .padding(.horizontal, 16)
 
-            ScrollView {
-                VStack {
-                    ForEach(songs, id: \.item.id) { song in
-                        Button {
-                            selected(song: song)
-                        } label: {
-                            PlayerSongView(listing: song, isPlaying: viewModel.selected == song)
+                HStack(spacing: 48) {
+                    Button {
+                        skipPreviousSong()
+                    } label: {
+                        Image(systemName: "backward.end.fill")
+                            .font(.system(size: 26, weight: .semibold))
+                            .foregroundStyle(.white)
+                    }
+
+                    Button {
+                        playPause()
+                    } label: {
+                        ZStack {
+                            Circle()
+                                .fill(accentCrimson)
+                                .frame(width: 60, height: 60)
+                                .shadow(color: accentCrimson.opacity(0.4), radius: 10, x: 0, y: 4)
+                            Image(systemName: isPlaying ? "pause.fill" : "play.fill")
+                                .font(.system(size: 24, weight: .bold))
+                                .foregroundStyle(.white)
                         }
                     }
+
+                    Button {
+                        skipNextSong()
+                    } label: {
+                        Image(systemName: "forward.end.fill")
+                            .font(.system(size: 26, weight: .semibold))
+                            .foregroundStyle(.white)
+                    }
                 }
+                .padding(.vertical, 6)
+
+                if viewModel.playlist?.provider == .youtube {
+                    Button {
+                        openOnYoutube()
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: "play.rectangle.fill")
+                                .font(.system(size: 16, weight: .bold))
+                                .foregroundStyle(Color(red: 1.0, green: 0.15, blue: 0.15))
+                            Text("Watch in YouTube App")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundStyle(.white)
+                            Image(systemName: "arrow.up.right")
+                                .font(.system(size: 12, weight: .bold))
+                                .foregroundStyle(.white.opacity(0.6))
+                        }
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 10)
+                        .background(
+                            Capsule(style: .continuous)
+                                .fill(cardSurface)
+                                .overlay(
+                                    Capsule(style: .continuous)
+                                        .stroke(Color.white.opacity(0.12), lineWidth: 1)
+                                )
+                        )
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("UP NEXT IN MIX")
+                        .font(.system(size: 11, weight: .bold))
+                        .tracking(1.1)
+                        .foregroundStyle(.white.opacity(0.5))
+                        .padding(.horizontal, 4)
+
+                    ScrollView {
+                        VStack(spacing: 8) {
+                            ForEach(songs, id: \.item.id) { song in
+                                Button {
+                                    selected(song: song)
+                                } label: {
+                                    PlayerSongView(
+                                        listing: song,
+                                        isPlaying: viewModel.selected == song
+                                    )
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+                    .scrollIndicators(.hidden)
+                }
+                .padding(.top, 4)
             }
-            .padding(.top, 16)
-            .scrollIndicators(.hidden)
+            .padding(.horizontal, 16)
+            .padding(.bottom, 12)
         }
-        .padding(.horizontal)
-        .padding(.vertical, 8)
-        .padding(.vertical, 8)
-        .onAppear(perform: {
+        .onAppear {
             playerObserver?.cancel()
             playerObserver = nil
             songObserver?.cancel()
             songObserver = nil
-            spotifyObserver?.cancel()
-            spotifyObserver = nil
 
-            playerObserver = AppleMusicManager.shared.playing.sink { playing in
-                self.isPlaying = playing
-            }
+            if viewModel.playlist?.provider == .apple {
+                playerObserver = AppleMusicManager.shared.playing.sink { playing in
+                    self.isPlaying = playing
+                }
 
-            songObserver = AppleMusicManager.shared.playingSong.sink { song in
-                guard let song else { return }
-                viewModel.changed(song)
+                songObserver = AppleMusicManager.shared.playingSong.sink { song in
+                    guard let song else { return }
+                    viewModel.changed(song)
+                }
+            } else if viewModel.playlist?.provider == .youtube {
+                self.isPlaying = true
             }
 
             loadTracks()
-        })
+        }
         .onDisappear {
             playerObserver?.cancel()
             playerObserver = nil
             songObserver?.cancel()
             songObserver = nil
-            spotifyObserver?.cancel()
-            spotifyObserver = nil
         }
     }
 
-    private func openOnSpotify() {
-        guard let uri = viewModel.selected?.spotifySong?.uri, let spotifyUrl = URL(string: uri)
-        else { return }
-        openUrl(spotifyUrl)
-    }
-
     private func openOnYoutube() {
-        guard let uri = viewModel.selected?.youtubeVideo?.uri, let youtubeURL = URL(
-            string: uri
-        )
+        guard let uri = viewModel.selected?.youtubeVideo?.uri,
+            let youtubeURL = URL(string: uri)
         else { return }
         openUrl(youtubeURL)
     }
@@ -248,6 +276,7 @@ struct PlayerView: View {
             if playlist.provider == .apple {
                 AppleMusicManager.shared.loadTracks(playlist, selectedSong: selected)
             }
+            FirebaseAnalytics.sendPlaying(track: selected)
             viewModel.playlistLoaded()
         }
     }
@@ -262,6 +291,7 @@ struct PlayerView: View {
             viewModel.changed(song)
             self.isPlaying = true
         }
+        FirebaseAnalytics.sendPlaying(track: song)
     }
 
     private func playPause() {
@@ -278,42 +308,45 @@ struct PlayerView: View {
         guard let playlist = viewModel.playlist else { return }
         if playlist.provider == .apple {
             AppleMusicManager.shared.pause()
+        } else if playlist.provider == .youtube {
+            self.isPlaying = false
         }
     }
 
     private func play() async throws {
-        guard let playlist = viewModel.playlist, let selected = viewModel.selected else { return }
+        guard let playlist = viewModel.playlist else { return }
         if playlist.provider == .apple {
             try await AppleMusicManager.shared.play()
         } else if playlist.provider == .youtube {
-            // For now, we rely on the YouTubePlayerView's autoplay.
-            // We can improve this later with a full YouTube player controller.
             self.isPlaying = true
         }
     }
 
     private func skipNextSong() {
-        guard let playlist = viewModel.playlist else { return }
+        guard let playlist = viewModel.playlist, !songs.isEmpty else { return }
         if playlist.provider == .apple {
             AppleMusicManager.shared.skipNextSong()
         } else if playlist.provider == .youtube {
-            guard let currentIndex = songs.firstIndex(where: { $0 == viewModel.selected }) else { return }
+            guard let currentIndex = songs.firstIndex(where: { $0 == viewModel.selected }) else {
+                return
+            }
             let nextIndex = (currentIndex + 1) % songs.count
             selected(song: songs[nextIndex])
         }
     }
 
     private func skipPreviousSong() {
-        guard let playlist = viewModel.playlist else { return }
+        guard let playlist = viewModel.playlist, !songs.isEmpty else { return }
         if playlist.provider == .apple {
             AppleMusicManager.shared.skipPreviousSong()
         } else if playlist.provider == .youtube {
-            guard let currentIndex = songs.firstIndex(where: { $0 == viewModel.selected }) else { return }
+            guard let currentIndex = songs.firstIndex(where: { $0 == viewModel.selected }) else {
+                return
+            }
             let previousIndex = (currentIndex - 1 + songs.count) % songs.count
             selected(song: songs[previousIndex])
         }
     }
-
 }
 
 #Preview {
@@ -325,9 +358,12 @@ struct PlayerSongView: View {
     let listing: PlaylistSong
     let isPlaying: Bool
 
+    private let accentCrimson = Color(red: 0.98, green: 0.141, blue: 0.235)
+    private let cardSurface = Color(red: 0.11, green: 0.11, blue: 0.118)
+
     var imageUrl: URL? {
         if let musicSong = listing.musicSong {
-            return musicSong.artwork?.url(width: 48, height: 48)
+            return musicSong.artwork?.url(width: 96, height: 96)
         } else if let youtubeVideo = listing.youtubeVideo {
             return URL(string: youtubeVideo.thumbnail)
         }
@@ -335,35 +371,45 @@ struct PlayerSongView: View {
     }
 
     @ViewBuilder var actionImage: some View {
-        if #available(iOS 17.0, *) {
-            Image(systemName: isPlaying ? "speaker.wave.2.fill" : "play.circle")
-                .tint(Color.white.opacity(isPlaying ? 1 : 0.6))
-                .symbolEffect(.bounce.up.byLayer, value: isPlaying)
-        } else {
-            // Fallback on earlier versions
-            Image(systemName: isPlaying ? "speaker.wave.2.fill" : "play.circle")
-                .tint(Color.white.opacity(isPlaying ? 1 : 0.6))
-        }
+        Image(systemName: isPlaying ? "waveform" : "play.circle")
+            .font(.system(size: 18, weight: .semibold))
+            .foregroundStyle(isPlaying ? accentCrimson : Color.white.opacity(0.5))
+            .symbolEffect(.bounce.up.byLayer, value: isPlaying)
     }
 
     var body: some View {
-        HStack {
+        HStack(spacing: 12) {
             AppImageView(imageUrl: imageUrl)
                 .background(Color.promptBackground)
                 .scaledToFit()
                 .clipped()
-                .frame(width: 64, height: 64)
-            VStack(alignment: .leading, spacing: 4) {
+                .frame(width: 48, height: 48)
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+
+            VStack(alignment: .leading, spacing: 3) {
                 Text(listing.item.song)
-                    .font(.callout)
-                    .fontWeight(.medium)
-                    .foregroundStyle(.white.opacity(isPlaying ? 1 : 0.6))
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(isPlaying ? accentCrimson : .white)
+                    .lineLimit(1)
                 Text(listing.item.artist)
-                    .font(.caption)
-                    .foregroundStyle(.white.opacity(isPlaying ? 1 : 0.6))
+                    .font(.system(size: 12, weight: .regular))
+                    .foregroundStyle(.white.opacity(0.6))
+                    .lineLimit(1)
             }
             Spacer()
             actionImage
         }
+        .padding(10)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(isPlaying ? accentCrimson.opacity(0.14) : cardSurface)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .stroke(
+                            isPlaying ? accentCrimson.opacity(0.5) : Color.white.opacity(0.05),
+                            lineWidth: 1
+                        )
+                )
+        )
     }
 }

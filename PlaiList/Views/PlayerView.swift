@@ -91,7 +91,7 @@ struct PlayerView: View {
         } else if viewModel.playlist?.provider == .youtube,
             let videoId = viewModel.selected?.youtubeVideo?.id
         {
-            YouTubePlayerView(videoId: videoId)
+            YouTubePlayerView(videoId: videoId, isPlaying: isPlaying)
                 .frame(maxWidth: .infinity)
                 .frame(height: 215)
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -379,10 +379,8 @@ struct PlayerSongView: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            AppImageView(imageUrl: imageUrl)
+            AppImageView(imageUrl: imageUrl, resizeMode: .fill)
                 .background(Color.promptBackground)
-                .scaledToFit()
-                .clipped()
                 .frame(width: 48, height: 48)
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
 

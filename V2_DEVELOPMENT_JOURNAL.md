@@ -1,0 +1,76 @@
+# PlaiList v2 — Development Journal, Implementation Plan & Cross-Platform (iOS / Android) Blueprint
+
+> **Purpose**: This document tracks the step-by-step v2 redesign & rewrite of **PlaiList** on iOS (`v2/base` and `v2/step*` branches) and serves as the shared specification and architecture reference for the upcoming **Android** version.
+
+---
+
+## 1. Git Branching & Step Strategy
+
+Base branch: `v2/base` (branched from the final v1 snapshot on `youtube`).
+Each milestone is developed on a dedicated `v2/stepN` branch, verified via automated build & unit/verification tests, logged in this journal, and merged back into `v2/base`:
+
+- [x] **Snapshot v1 & Initialize `v2/base`**: Commit v1 state, add `.gitignore`, create `v2/base` and `V2_DEVELOPMENT_JOURNAL.md`.
+- [ ] **`v2/step1` — Design System, Stitch UI Blueprints, New App Icon & Structured Criteria Model**:
+  - Generate UI screens via Google Stitch (`StitchMCP`) in an **Apple Music Inspired Minimalist** aesthetic (clean light/dark adaptive layout with `#FA243C` crimson/coral accents).
+  - Generate and install the new minimalist 1024×1024 App Icon (`AppIcon.appiconset`).
+  - Implement `PlaylistCriteria.swift` (7 selection dimensions: Mood, Genre, Subgenre, Tempo, Rhythm, Lyrics Theme, Variance Level + Quick Preset Vibes) and `PlaylistPromptBuilder`.
+  - Remove legacy chat models/views (`ChatMessage.swift`, `ChatContainerView.swift`).
+- [ ] **`v2/step2` — Live Internet Music Trends Service & On-Device Apple Intelligence Agent (`FoundationModels`)**:
+  - Upgrade iOS deployment target to `26.0` and remove `FirebaseAI` / `FirebaseAILogic` / `GeminiService.swift`.
+  - Implement `MusicTrendsService.swift` combining:
+    1. Apple Music Public RSS & iTunes Search API (Top Charts & New Releases — zero auth required).
+    2. MusicKit Catalog Charts (`MusicCatalogChartsRequest`).
+    3. YouTube Trending Music (`YouTubeManager` extension for `chart=mostPopular`, `videoCategoryId=10`).
+  - Implement `AppleIntelligenceService.swift` using Apple's on-device `FoundationModels` (`SystemLanguageModel`, `LanguageModelSession`, `@Generable`, `@Guide`, and `Tool` definitions `FetchTrendingChartsTool` & `FetchNewReleasesTool`), plus deterministic live-chart fallback when running on a Simulator without Apple Intelligence enabled.
+- [ ] **`v2/step3` — DJ Studio Mixer UI Rewrite (`HomeView`, `PlaylistPreviewView`, `OnboardingView`)**:
+  - Rewrite `HomeView.swift` as a single-screen **DJ Studio / Mixer** dashboard (Preset Vibes carousel, Mood pills, Genre & dynamic Subgenre chips, Tempo & Variance sliders/pickers, Rhythm & Lyrics Theme selectors, live prompt summary bar, and Generate CTA).
+  - Redesign `PlaylistPreviewView.swift` and `SavedPromptsView.swift` with Apple Music minimalist styling and criteria badges.
+  - Update `OnboardingView.swift` for v2 features.
+- [ ] **`v2/step4` — Real Provider Playlist Fixes (Apple Music & YouTube), Concurrent Matching & Player Polish**:
+  - Fix `PlaylistItem` equality bug (`lhs.id == rhs.id`).
+  - Fix `PlaylistView.swift` and `SongView` so YouTube playlists display matched videos, thumbnails, and channel names, and remove legacy Spotify references.
+  - Optimize `ViewModel.swift` to match songs concurrently via `withTaskGroup` while preserving track order.
+  - Polish `PlayerView.swift` and `MiniPlayer.swift` in the new Apple Music minimalist design.
+
+---
+
+## 2. Shared Cross-Platform Specification (For Android Port)
+
+### 2.1 Core Product Flow (No Chat UI)
+1. **Preset or Custom Studio Selection**: User taps a quick **Preset Vibe** or customizes 7 dimensions on the single-screen **DJ Studio Mixer**:
+   - **Mood**: `Euphoric`, `Chill`, `Energetic`, `Melancholic`, `Focus`, `Romantic`, `Dark & Moody`, `Nostalgic`, `Workout`, `Feel-Good`
+   - **Genre**: `Pop`, `Rock`, `Hip-Hop / Rap`, `Electronic / Dance`, `R&B / Soul`, `Indie / Alternative`, `Metal`, `Jazz`, `Classical`, `Latin`, `Country`, `K-Pop`
+   - **Subgenre**: Dynamically filtered list of 4–6 subgenres per chosen Genre.
+   - **Tempo**: `Downtempo (60–90 BPM)`, `Mid-Tempo (90–115 BPM)`, `Upbeat (115–135 BPM)`, `High-Octane (135+ BPM)`
+   - **Rhythm**: `Four-on-the-Floor`, `Syncopated & Funky`, `Acoustic & Organic`, `Driving Pulse`, `Breakbeat / Trap`, `Laid-Back / Lo-Fi`, `Polyrhythmic`
+   - **Lyrics Theme**: `Love & Romance`, `Heartbreak & Healing`, `Ambition & Hustle`, `Nightlife & Party`, `Storytelling & Poetic`, `Wanderlust & Summer`, `Empowerment`, `Instrumental / No Vocals`
+   - **Variance Level (`0.0` to `1.0`)**:
+     - `0.0–0.33`: *Chart Hits & Crowd Favorites* (heavily grounded in top charts)
+     - `0.34–0.66`: *Balanced Mix* (blend of hits, trending releases, and fitting album tracks)
+     - `0.67–1.0`: *Deep Cuts & High Discovery* (diverse artists, B-sides, underground & fresh discoveries)
+2. **Prompt Synthesis (`PlaylistPromptBuilder`)**:
+   - Deterministic prompt generator that converts the 7 parameters into a structured DJ brief.
+   - Identical prompt template can be reused verbatim on Android.
+3. **Live Music Grounding (`MusicTrendsService`)**:
+   - **Public Endpoints (Shared across iOS & Android)**:
+     - Apple Music RSS Most Played: `https://rss.applemarketingtools.com/api/v2/us/music/most-played/25/songs.json`
+     - iTunes Search API (Genre/New Releases): `https://itunes.apple.com/search?term=<genre+mood>&media=music&entity=song&limit=25`
+     - YouTube Data API v3 Most Popular Music: `https://www.googleapis.com/youtube/v3/videos?part=snippet&chart=mostPopular&videoCategoryId=10&maxResults=15`
+4. **iOS vs. Android Stack Mapping**:
+
+| Layer | iOS Implementation (v2) | Android Equivalent (Target) |
+| :--- | :--- | :--- |
+| **UI Framework** | SwiftUI (Apple Music Minimalist, `#FA243C` accent) | Jetpack Compose + Material 3 (Dynamic/Crimson palette) |
+| **On-Device AI** | Apple Intelligence (`FoundationModels`, `@Generable`, `Tool`) | Google AI Edge (`AICore` Gemini Nano / MediaPipe LLM with Gemma) |
+| **Trends & Tooling** | `MusicTrendsService` + `FoundationModels.Tool` | Retrofit/Ktor `MusicTrendsRepository` + Function Calling / RAG context |
+| **Music Providers** | `MusicKit` (`AppleMusicManager`) + `YouTubeManager` | Apple Music API / Spotify App Remote + YouTube Data API v3 (`iFramePlayer`) |
+| **Local Storage** | Core Data + CloudKit (`NSPersistentCloudKitContainer`) | Room Database (`PlaylistEntity`, `PlaylistItemEntity`) |
+
+---
+
+## 3. Step-by-Step Execution Log
+
+### Initial Setup (`v2/base`)
+- **Date**: 2026-10-26
+- **Status**: Completed
+- **Notes**: Committed v1 snapshot (`a4fb5d0`), created `v2/base`, initialized `V2_DEVELOPMENT_JOURNAL.md`.

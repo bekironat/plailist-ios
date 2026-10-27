@@ -33,9 +33,7 @@
 		F077F2C52B7E53F2001099AC /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F077F2C42B7E53F2001099AC /* Preview Assets.xcassets */; };
 		F077F2CC2B7E8416001099AC /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = F077F2CB2B7E8416001099AC /* GoogleService-Info.plist */; };
 		F0829B042B87C141001956B2 /* AppleIntelligenceService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0829B032B87C141001956B2 /* AppleIntelligenceService.swift */; };
-		F0829B232B87C141001956B2 /* MusicTrendsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0829B222B87C141001956B2 /* MusicTrendsService.swift */; };
 		F0829B072B87CA03001956B2 /* GenerativePlaylistModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0829B062B87CA03001956B2 /* GenerativePlaylistModel.swift */; };
-		F0829B212B87CA03001956B2 /* PlaylistCriteria.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0829B202B87CA03001956B2 /* PlaylistCriteria.swift */; };
 		F0829B092B87DACB001956B2 /* EnvironmentExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0829B082B87DACB001956B2 /* EnvironmentExtensions.swift */; };
 		F0829B0B2B87DBA9001956B2 /* NavigationRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0829B0A2B87DBA9001956B2 /* NavigationRouter.swift */; };
 		F0829B0D2B88A32F001956B2 /* DeviceMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0829B0C2B88A32F001956B2 /* DeviceMetrics.swift */; };
@@ -44,6 +42,8 @@
 		F0829B132B88C39B001956B2 /* PlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0829B122B88C39B001956B2 /* PlayerView.swift */; };
 		F0829B152B88C538001956B2 /* PlaylistPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0829B142B88C538001956B2 /* PlaylistPreviewView.swift */; };
 		F0829B172B88C593001956B2 /* PreviewData.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0829B162B88C593001956B2 /* PreviewData.swift */; };
+		F0829B212B87CA03001956B2 /* PlaylistCriteria.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0829B202B87CA03001956B2 /* PlaylistCriteria.swift */; };
+		F0829B232B87C141001956B2 /* MusicTrendsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0829B222B87C141001956B2 /* MusicTrendsService.swift */; };
 		F0834A632BA0B01700BAD6CC /* AlertMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0834A622BA0B01700BAD6CC /* AlertMessage.swift */; };
 		F0BCF8452BFB5A66008DB200 /* ToolTipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0BCF8442BFB5A66008DB200 /* ToolTipView.swift */; };
 		F0C3BE0A2C0E4BA7004063AC /* CoreDataStack.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0C3BE092C0E4BA7004063AC /* CoreDataStack.swift */; };
@@ -96,9 +96,7 @@
 		F077F2C42B7E53F2001099AC /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		F077F2CB2B7E8416001099AC /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		F0829B032B87C141001956B2 /* AppleIntelligenceService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleIntelligenceService.swift; sourceTree = "<group>"; };
-		F0829B222B87C141001956B2 /* MusicTrendsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicTrendsService.swift; sourceTree = "<group>"; };
 		F0829B062B87CA03001956B2 /* GenerativePlaylistModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenerativePlaylistModel.swift; sourceTree = "<group>"; };
-		F0829B202B87CA03001956B2 /* PlaylistCriteria.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistCriteria.swift; sourceTree = "<group>"; };
 		F0829B082B87DACB001956B2 /* EnvironmentExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnvironmentExtensions.swift; sourceTree = "<group>"; };
 		F0829B0A2B87DBA9001956B2 /* NavigationRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationRouter.swift; sourceTree = "<group>"; };
 		F0829B0C2B88A32F001956B2 /* DeviceMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceMetrics.swift; sourceTree = "<group>"; };
@@ -107,6 +105,8 @@
 		F0829B122B88C39B001956B2 /* PlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerView.swift; sourceTree = "<group>"; };
 		F0829B142B88C538001956B2 /* PlaylistPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistPreviewView.swift; sourceTree = "<group>"; };
 		F0829B162B88C593001956B2 /* PreviewData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewData.swift; sourceTree = "<group>"; };
+		F0829B202B87CA03001956B2 /* PlaylistCriteria.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistCriteria.swift; sourceTree = "<group>"; };
+		F0829B222B87C141001956B2 /* MusicTrendsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicTrendsService.swift; sourceTree = "<group>"; };
 		F0834A622BA0B01700BAD6CC /* AlertMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertMessage.swift; sourceTree = "<group>"; };
 		F0BCF8442BFB5A66008DB200 /* ToolTipView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolTipView.swift; sourceTree = "<group>"; };
 		F0C3BE092C0E4BA7004063AC /* CoreDataStack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreDataStack.swift; sourceTree = "<group>"; };
@@ -585,7 +585,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = PlaiList/PlaiList.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 19;
+				CURRENT_PROJECT_VERSION = 21;
 				DEVELOPMENT_ASSET_PATHS = "\"PlaiList/Preview Content\"";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -622,7 +622,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = PlaiList/PlaiList.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 19;
+				CURRENT_PROJECT_VERSION = 21;
 				DEVELOPMENT_ASSET_PATHS = "\"PlaiList/Preview Content\"";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;

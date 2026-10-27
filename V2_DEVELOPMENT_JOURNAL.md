@@ -31,9 +31,10 @@ Each milestone is developed on a dedicated `v2/stepN` branch, verified via autom
   - Fix `PlaylistView.swift` and `SongView` so YouTube playlists display matched videos, thumbnails, and channel names, and remove legacy Spotify references.
   - Optimize `ViewModel.swift` to match songs concurrently via `withTaskGroup` while preserving track order.
   - Polish `PlayerView.swift` and `MiniPlayer.swift` in the new Apple Music minimalist design.
-- [x] **`v2/step5` — Onboarding Screens Redesign & Interactive Studio Usage Guide**:
+- [x] **`v2/step5` — Onboarding Screens & Launch Screen Redesign**:
   - Replace legacy v1 screenshot-based onboarding (`OnboardingScreenView.swift` & `OnboardingView.swift`) with interactive-style Dark Studio feature preview cards (`#131315` obsidian canvas, `#1C1C1E` frosted cards, `#FA243C` crimson, `#8A4FFF` violet, `#00DBE9` cyan accents) and 5-step Studio usage instructions.
   - Add a `?` ("How to Use Studio") button in the `HomeView.swift` header so users can reopen the onboarding guide anytime.
+  - Redesign `Launch Screen.storyboard` and `Assets.xcassets/logo.imageset` in the Apple Music Minimalist Dark Studio theme (`#131315` obsidian canvas, centered v2 `logo` brand mark, `PLAIList` heavy title, and `AI DJ STUDIO • APPLE INTELLIGENCE` subtitle).
 
 ---
 
@@ -133,5 +134,6 @@ Each milestone is developed on a dedicated `v2/stepN` branch, verified via autom
   - Redesigned `OnboardingView.swift` and `OnboardingScreenView.swift` in the Apple Music Minimalist Dark Studio theme (`#131315` canvas, `#1C1C1E` cards, `#FA243C` crimson, `#8A4FFF` violet, `#00DBE9` cyan).
   - Replaced legacy v1 chat/Gemini/Spotify screenshot images with 5 native SwiftUI Studio Feature Preview cards and clear step-by-step usage texts covering: (1) Quick Vibes & 7-Dimension DJ Studio, (2) Tempo BPM, Rhythm & Discovery Variance, (3) Private On-Device Apple Intelligence, (4) Live Internet Trends & Apple Music / YouTube Playlists, and (5) Saved Mixes Library & Weekly Drops.
   - Added a `?` guide button in `HomeView.swift` header to reopen `OnboardingView` on demand, and updated `en.lproj/Localizable.strings`.
+  - Updated `Launch Screen.storyboard` and `Assets.xcassets/logo.imageset` to match the v2 Dark Studio design (`#131315` background, v2 waveform icon, `PLAIList` title, `AI DJ STUDIO • APPLE INTELLIGENCE` crimson subtitle).
 - **Android Port Notes**:
-  - Implement `OnboardingPagerScreen.kt` using Jetpack Compose `HorizontalPager` with the same 5 step cards and usage copy.
+  - Implement `OnboardingPagerScreen.kt` using Jetpack Compose `HorizontalPager` with the same 5 step cards and usage copy, and configure the Android 12+ `SplashScreen` API (`windowSplashScreenBackground = #131315`, `windowSplashScreenAnimatedIcon = @drawable/ic_plailist_v2_logo`).

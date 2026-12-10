@@ -33,8 +33,10 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 
   func application(_ application: UIApplication,
                    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
-      FirebaseApp.configure()
-      Messaging.messaging().delegate = self
+      if Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil {
+          FirebaseApp.configure()
+          Messaging.messaging().delegate = self
+      }
       UNUserNotificationCenter.current().delegate = self
       application.registerForRemoteNotifications()
     return true

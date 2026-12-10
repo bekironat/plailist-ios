@@ -1,0 +1,5 @@
+// Base build configuration for PlaiList.
+// Local secrets are loaded from Secrets.xcconfig (gitignored).
+// Copy Secrets.xcconfig.example to Secrets.xcconfig and set your API keys.
+YOUTUBE_API_KEY =
+#include? "Secrets.xcconfig"

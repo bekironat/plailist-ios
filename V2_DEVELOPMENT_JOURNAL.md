@@ -35,6 +35,10 @@ Each milestone is developed on a dedicated `v2/stepN` branch, verified via autom
   - Replace legacy v1 screenshot-based onboarding (`OnboardingScreenView.swift` & `OnboardingView.swift`) with interactive-style Dark Studio feature preview cards (`#131315` obsidian canvas, `#1C1C1E` frosted cards, `#FA243C` crimson, `#8A4FFF` violet, `#00DBE9` cyan accents) and 5-step Studio usage instructions.
   - Add a `?` ("How to Use Studio") button in the `HomeView.swift` header so users can reopen the onboarding guide anytime.
   - Redesign `Launch Screen.storyboard` and `Assets.xcassets/logo.imageset` in the Apple Music Minimalist Dark Studio theme (`#131315` obsidian canvas, centered v2 `logo` brand mark, `PLAIList` heavy title, and `AI DJ STUDIO • APPLE INTELLIGENCE` subtitle).
+- [x] **`v2/android` — Complete Android Studio Port (`android/`)**:
+  - Transform the iOS v2 project into a native Kotlin + Jetpack Compose + Material 3 Android project inside `android/` on branch `v2/android` (AGP `8.7.3`, Kotlin `2.0.21`, `compileSdk 35`, `minSdk 26`).
+  - Eliminate the deprecated Apple Music Android SDK (`applemusic-sdk`) and use **YouTube & YouTube Music** for playback (in-app embedded YouTube IFrame WebView player with `Referer` origin header + one-tap `watch_videos?video_ids=...` queue deep link + YouTube Music launcher), while keeping standard public REST APIs (`rss.applemarketingtools.com` & `itunes.apple.com/search`) for live chart trends and 400×400 artwork.
+  - Port `PlaylistCriteria`, `PlaylistPromptBuilder`, `MusicTrendsRepository`, `YouTubeRepository`, `OnDeviceAIService` (Google AI Edge / Gemini Nano + Live Trends synthesis fallback), `PlaiListDatabase` (Room local persistence), `StudioViewModel`, and all 5 Jetpack Compose screens (`StudioMixerScreen`, `MixPreviewScreen`, `PlaylistScreen`, `SavedMixesScreen`, `OnboardingDialog`) + `PlayerBottomSheet` and `MiniPlayerBar`.
 
 ---
 
@@ -137,3 +141,23 @@ Each milestone is developed on a dedicated `v2/stepN` branch, verified via autom
   - Updated `Launch Screen.storyboard` and `Assets.xcassets/logo.imageset` to match the v2 Dark Studio design (`#131315` background, v2 waveform icon, `PLAIList` title, `AI DJ STUDIO • APPLE INTELLIGENCE` crimson subtitle).
 - **Android Port Notes**:
   - Implement `OnboardingPagerScreen.kt` using Jetpack Compose `HorizontalPager` with the same 5 step cards and usage copy, and configure the Android 12+ `SplashScreen` API (`windowSplashScreenBackground = #131315`, `windowSplashScreenAnimatedIcon = @drawable/ic_plailist_v2_logo`).
+
+### Step 6 (`v2/android`) — Native Android Studio Project & Emulator Verification (`android/`)
+- **Date**: 2026-10-27
+- **Status**: Completed & Verified on Emulator (`Pixel_10a` / `emulator-5554`)
+- **What Changed**:
+  - Created the complete Android Studio project under `android/` (`com.onat.plailist`) targeting Android SDK 37 (`minSdk 26`, `targetSdk 36`) with Gradle 9.8.2, AGP 9.4.1, Kotlin 2.4.21, Jetpack Compose Material 3, Navigation Compose, Kotlinx Serialization, and Coil.
+  - **No Deprecated Apple Music Android SDK**: Because Apple's legacy Android SDK is incompatible with modern Android Studio / AGP, playback and playlist building on Android exclusively target **YouTube & YouTube Music** (`YouTubeRepository.kt`, `YouTubePlayerView.kt`, `PlaylistScreen.kt`), while public Apple Music RSS (`rss.applemarketingtools.com`) and iTunes Search REST API (`itunes.apple.com/search`) remain integrated in `MusicTrendsRepository.kt` for zero-auth live chart trends and high-res album artwork.
+  - Implemented `OnDeviceAIService.kt` supporting Google AI Edge (`AICore` / Gemini Nano) with deterministic live-trends + curated studio synthesis fallback (`deduplicateAndFill` & `buildEditorialTitle`).
+  - Implemented native `SQLiteOpenHelper` reactive database (`PlaiListDatabase.kt`, `PlaylistDao.kt`, `PlaylistEntities.kt`) with cascade deletes and reactive `Flow` state, ensuring zero KSP / Kotlin compiler friction.
+  - Ported all UI screens and components (`StudioMixerScreen.kt`, `MixPreviewScreen.kt`, `PlaylistScreen.kt`, `SavedMixesScreen.kt`, `OnboardingDialog.kt`, `PlayerBottomSheet.kt`, `MiniPlayerBar.kt`) and added JUnit tests in `PlaylistCriteriaTest.kt`.
+- **Emulator Verification (`Pixel_10a`)**:
+  - **Studio Mixer**: Verified preset vibes ("Late Night Drive", "Cardio Rush", etc.), mood atmosphere selection, dynamic subgenres, BPM tempo slider (122 BPM Upbeat), rhythm styles, lyrics themes, and discovery variance slider.
+  - **AI Generation & Trends**: Generated a 15-track mix grounded in live charts ("Euphoric Dream Pop").
+  - **YouTube Playback**: Verified in-app embedded YouTube player inside `PlayerBottomSheet.kt` with live audio playback ("Right Down the Line", "Champagne Coast"), animated equalizer waveform, skip/next track controls, and deep links ("Watch in YouTube", "YouTube Music").
+  - **MiniPlayer**: Verified persistent bottom bar across screens with pause/resume and one-tap re-expansion.
+  - **Local Storage (Library)**: Verified "Save Mix to Library" persists playlists and tracks into `plailist_v2.db` and renders them in `SavedMixesScreen.kt`.
+  - **Studio Guide (Onboarding)**: Verified interactive 5-step pager carousel dialog with swipe navigation and smooth dismissal.
+  - **YouTube Player Bidirectional Synchronization Fix**:
+    - **Issue Identified**: The initial embedded player relied on direct URL loading and `window.postMessage`, which lacked bidirectional state updates, caused error 152 in modern Android WebViews due to origin/referrer validation rules, and caused track-skipping race conditions when intermediate unload events fired.
+    - **Fix Applied**: Integrated `com.pierfrancescosoffritti.androidyoutubeplayer:core:13.0.0` (official Android IFrame player wrapper). Created a persistent `YouTubePlayerManager` that encapsulates `YouTubePlayerView` with package-bound `IFramePlayerOptions`, reparents across the active `PlayerBottomSheet` and background 1×1 container without tearing down audio, synchronizes in-app play/pause with player states (`PLAYING`, `PAUSED`, `ENDED`), handles `isLoadingNewVideo` to prevent intermediate transition pauses from stalling autoplay, and automatically advances on track completion (`ENDED`). Verified interactively on `emulator-5554` across all transport controls and miniplayer bar states.

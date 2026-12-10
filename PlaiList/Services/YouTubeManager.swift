@@ -8,11 +8,14 @@
 import Foundation
 
 enum YouTubeServiceError: LocalizedError {
+    case missingAPIKey
     case invalidResponse
     case apiError(code: Int, message: String)
 
     var errorDescription: String? {
         switch self {
+        case .missingAPIKey:
+            return "YouTube API key is not configured. Copy PlaiList/Secrets.xcconfig.example to PlaiList/Secrets.xcconfig and set YOUTUBE_API_KEY."
         case .invalidResponse:
             return "YouTube returned an invalid response."
         case .apiError(let code, let message):
@@ -24,10 +27,21 @@ enum YouTubeServiceError: LocalizedError {
 class YouTubeManager {
     static let shared = YouTubeManager()
 
-    // Using a placeholder - User must replace this with their actual key
-    private let apiKey = "AIzaSyD8PTj6-N8jSCAhf7oJVbKReZFq69lBCHQ"
     private let baseURL = "https://www.googleapis.com/youtube/v3/search"
     private let videosURL = "https://www.googleapis.com/youtube/v3/videos"
+
+    private var apiKey: String? {
+        guard let rawKey = Bundle.main.object(forInfoDictionaryKey: "YOUTUBE_API_KEY") as? String else {
+            return nil
+        }
+        let trimmed = rawKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty,
+              !trimmed.hasPrefix("$("),
+              trimmed != "YOUR_YOUTUBE_API_KEY_HERE" else {
+            return nil
+        }
+        return trimmed
+    }
 
     struct VideosResponse: Codable {
         let items: [VideoChartItem]
@@ -83,6 +97,7 @@ class YouTubeManager {
     }
 
     func search(query: String) async throws -> YouTubeVideo? {
+        guard let apiKey else { throw YouTubeServiceError.missingAPIKey }
         guard var components = URLComponents(string: baseURL) else { return nil }
 
         components.queryItems = [
@@ -150,6 +165,7 @@ class YouTubeManager {
     }
 
     func fetchTrendingMusic(genre: String? = nil, maxResults: Int = 10) async -> [PlaylistItem] {
+        guard let apiKey else { return [] }
         guard var components = URLComponents(string: videosURL) else { return [] }
         components.queryItems = [
             URLQueryItem(name: "part", value: "snippet"),
@@ -209,7 +225,12 @@ class YouTubeManager {
 
     private func logRequest(url: URL, query: String) {
         print("YouTube Search Request Query: \(query)")
-        print("YouTube Search Request URL: \(url.absoluteString)")
+        if var sanitized = URLComponents(url: url, resolvingAgainstBaseURL: false) {
+            sanitized.queryItems = sanitized.queryItems?.map { item in
+                item.name == "key" ? URLQueryItem(name: "key", value: "<REDACTED>") : item
+            }
+            print("YouTube Search Request URL: \(sanitized.string ?? "<invalid>")")
+        }
     }
 
     private func logResponse(statusCode: Int?, body: String, itemCount: Int?) {

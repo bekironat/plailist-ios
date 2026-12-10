@@ -9,3 +9,11 @@ build/
 # Logs & Editor
 firebase-debug.log
 .vscode/
+
+# iOS Secrets & Firebase Config
+PlaiList/Secrets.xcconfig
+PlaiList/GoogleService-Info.plist
+
+# Separate Android repository & Play Store assets
+android/
+play_store_assets/
